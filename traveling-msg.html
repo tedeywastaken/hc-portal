@@ -1182,6 +1182,40 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
+    const CREW_PIN = "4426"; // PIN
+  const PIN_SESSION_KEY = "hc_portal_unlocked";
+
+  function requirePin() {
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === "true") return true;
+    const entered = prompt("Enter Crew PIN to modify shared lists:");
+    if (entered === CREW_PIN) {
+      sessionStorage.setItem(PIN_SESSION_KEY, "true");
+      return true;
+    }
+    if (entered !== null) alert("Incorrect PIN.");
+    return false;
+  }
+
+  [
+    "saveUnit",
+    "deleteSelectedUnit",
+    "saveLoc",
+    "deleteSelectedDep",
+    "deleteSelectedDest",
+    "saveCrew",
+    "deleteCrew",
+    "saveDiver",
+    "deleteDiver"
+  ].forEach((fn) => {
+    if (typeof window[fn] === "function") {
+      const orig = window[fn];
+      window[fn] = function (...args) {
+        if (!requirePin()) return;
+        return orig.apply(this, args);
+      };
+    }
+  });
+
   let isApplyingRemote = false;
   const rawSetItem = localStorage.setItem.bind(localStorage);
 
