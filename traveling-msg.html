@@ -1246,37 +1246,149 @@
     window.saveCrewStorage = function (list) {
       prevSaveCrew(list);
       if (!isApplyingRemote) {
-        set(ref(db, "portal/crew"), Array.isArray(list) ? list : []).catch(console.error);
-      }
-    };
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    onValue
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDFAIECvEP9YxaB3usMa2r0WXRGKLFmyqM",
+    authDomain: "hc-ops-portal.firebaseapp.com",
+    databaseURL: "https://hc-ops-portal-default-rtdb.firebaseio.com",
+    projectId: "hc-ops-portal",
+    storageBucket: "hc-ops-portal.firebasestorage.app",
+    messagingSenderId: "1061155687328",
+    appId: "1:1061155687328:web:0f028c31902a525a4832c5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let isApplyingRemote = false;
+  const originalLocalSetItem = localStorage.setItem.bind(localStorage);
+
+  const CREW_KEY = typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person";
+  const DIVER_KEY = typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver";
+  const UNIT_KEY = typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units";
+  const LOC_KEY = typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs";
+
+  function getLocalList(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
   }
 
-  if (typeof saveDiverStorage === "function") {
-    const prevSaveDiver = saveDiverStorage;
-    window.saveDiverStorage = function (list) {
-      prevSaveDiver(list);
-      if (!isApplyingRemote) {
-        set(ref(db, "portal/divers"), Array.isArray(list) ? list : []).catch(console.error);
-      }
-    };
+  function extractNames(list) {
+    return (Array.isArray(list) ? list : [])
+      .map((item) => (typeof item === "string" ? item : item?.name))
+      .filter(Boolean);
   }
 
-  // Listen for live updates from other phones/browsers
-  SYNC_CONFIGS.forEach((cfg) => {
-    const dbRef = ref(db, cfg.path);
-    onValue(dbRef, (snapshot) => {
-      const val = snapshot.val();
-      const list = Array.isArray(val) ? val : [];
+  // Merge cloud names with this phone's local checkbox state
+  function mergeNamesWithLocalSelection(cloudRaw, localKey) {
+    const cloudNames = extractNames(cloudRaw);
+    const localList = getLocalList(localKey);
+    const localSelectionMap = new Map(
+      localList.map((item) => [item.name.trim().toLowerCase(), Boolean(item.selected)])
+    );
 
-      isApplyingRemote = true;
-      try {
-        originalLocalSetItem(cfg.storageKey, JSON.stringify(list));
-        cfg.render();
-        refreshAllPreviews();
-      } finally {
-        isApplyingRemote = false;
-      }
+    return cloudNames.map((name) => {
+      const key = name.trim().toLowerCase();
+      return {
+        name,
+        selected: localSelectionMap.has(key) ? localSelectionMap.get(key) : false
+      };
     });
+  }
+
+  function refreshAllPreviews() {
+    if (typeof updateLivePreview === "function") updateLivePreview();
+    if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
+  }
+
+  // Push only name lists (no checkbox state) when localStorage changes
+  localStorage.setItem = function (key, value) {
+    originalLocalSetItem(key, value);
+    if (isApplyingRemote) return;
+
+    let parsed = [];
+    try {
+      const temp = JSON.parse(value);
+      if (Array.isArray(temp)) parsed = temp;
+    } catch (e) {
+      parsed = [];
+    }
+
+    if (key === CREW_KEY) {
+      set(ref(db, "portal/crew"), extractNames(parsed)).catch(console.error);
+    } else if (key === DIVER_KEY) {
+      set(ref(db, "portal/divers"), extractNames(parsed)).catch(console.error);
+    } else if (key === UNIT_KEY) {
+      set(ref(db, "portal/units"), parsed).catch(console.error);
+    } else if (key === LOC_KEY) {
+      set(ref(db, "portal/locations"), parsed).catch(console.error);
+    }
+  };
+
+  // Listen to Crew names -> preserve local checkboxes
+  onValue(ref(db, "portal/crew"), (snapshot) => {
+    const merged = mergeNamesWithLocalSelection(snapshot.val(), CREW_KEY);
+    isApplyingRemote = true;
+    try {
+      originalLocalSetItem(CREW_KEY, JSON.stringify(merged));
+      if (typeof renderCrewListBox === "function") renderCrewListBox();
+      refreshAllPreviews();
+    } finally {
+      isApplyingRemote = false;
+    }
+  });
+
+  // Listen to Diver names -> preserve local checkboxes
+  onValue(ref(db, "portal/divers"), (snapshot) => {
+    const merged = mergeNamesWithLocalSelection(snapshot.val(), DIVER_KEY);
+    isApplyingRemote = true;
+    try {
+      originalLocalSetItem(DIVER_KEY, JSON.stringify(merged));
+      if (typeof renderDiverListBox === "function") renderDiverListBox();
+      refreshAllPreviews();
+    } finally {
+      isApplyingRemote = false;
+    }
+  });
+
+  // Listen to Units
+  onValue(ref(db, "portal/units"), (snapshot) => {
+    const val = snapshot.val();
+    const list = Array.isArray(val) ? val : [];
+    isApplyingRemote = true;
+    try {
+      originalLocalSetItem(UNIT_KEY, JSON.stringify(list));
+      if (typeof renderUnitsDropdown === "function") renderUnitsDropdown();
+      refreshAllPreviews();
+    } finally {
+      isApplyingRemote = false;
+    }
+  });
+
+  // Listen to Locations
+  onValue(ref(db, "portal/locations"), (snapshot) => {
+    const val = snapshot.val();
+    const list = Array.isArray(val) ? val : [];
+    isApplyingRemote = true;
+    try {
+      originalLocalSetItem(LOC_KEY, JSON.stringify(list));
+      if (typeof renderLocationsDropdown === "function") renderLocationsDropdown();
+      refreshAllPreviews();
+    } finally {
+      isApplyingRemote = false;
+    }
   });
 </script>
 
