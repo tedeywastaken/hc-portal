@@ -1157,5 +1157,128 @@
         <p>&copy; 2026 CG HC &bull; All rights reserved.</p>
       </div>
     </footer>
+    //Database for live
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    onValue
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDFAIECvEP9YxaB3usMa2r0WXRGKLFmyqM",
+    authDomain: "hc-ops-portal.firebaseapp.com",
+    databaseURL: "https://hc-ops-portal-default-rtdb.firebaseio.com",
+    projectId: "hc-ops-portal",
+    storageBucket: "hc-ops-portal.firebasestorage.app",
+    messagingSenderId: "1061155687328",
+    appId: "1:1061155687328:web:0f028c31902a525a4832c5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let isApplyingRemote = false;
+  const originalLocalSetItem = localStorage.setItem.bind(localStorage);
+
+  const SYNC_CONFIGS = [
+    {
+      path: "portal/crew",
+      storageKey: typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person",
+      render: () => {
+        if (typeof renderCrewListBox === "function") renderCrewListBox();
+      }
+    },
+    {
+      path: "portal/divers",
+      storageKey: typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver",
+      render: () => {
+        if (typeof renderDiverListBox === "function") renderDiverListBox();
+      }
+    },
+    {
+      path: "portal/units",
+      storageKey: typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units",
+      render: () => {
+        if (typeof renderUnitsDropdown === "function") renderUnitsDropdown();
+      }
+    },
+    {
+      path: "portal/locations",
+      storageKey: typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs",
+      render: () => {
+        if (typeof renderLocationsDropdown === "function") renderLocationsDropdown();
+      }
+    }
+  ];
+
+  function refreshAllPreviews() {
+    if (typeof updateLivePreview === "function") updateLivePreview();
+    if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
+  }
+
+  // Intercept localStorage writes for synced lists and push to Firebase
+  localStorage.setItem = function (key, value) {
+    originalLocalSetItem(key, value);
+
+    if (isApplyingRemote) return;
+
+    const match = SYNC_CONFIGS.find((cfg) => cfg.storageKey === key);
+    if (match) {
+      let parsed = [];
+      try {
+        const temp = JSON.parse(value);
+        if (Array.isArray(temp)) parsed = temp;
+      } catch (e) {
+        parsed = [];
+      }
+      set(ref(db, match.path), parsed).catch((err) => {
+        console.error(`Firebase sync error (${match.path}):`, err);
+      });
+    }
+  };
+
+  // Also hook saveCrewStorage & saveDiverStorage if present
+  if (typeof saveCrewStorage === "function") {
+    const prevSaveCrew = saveCrewStorage;
+    window.saveCrewStorage = function (list) {
+      prevSaveCrew(list);
+      if (!isApplyingRemote) {
+        set(ref(db, "portal/crew"), Array.isArray(list) ? list : []).catch(console.error);
+      }
+    };
+  }
+
+  if (typeof saveDiverStorage === "function") {
+    const prevSaveDiver = saveDiverStorage;
+    window.saveDiverStorage = function (list) {
+      prevSaveDiver(list);
+      if (!isApplyingRemote) {
+        set(ref(db, "portal/divers"), Array.isArray(list) ? list : []).catch(console.error);
+      }
+    };
+  }
+
+  // Listen for live updates from other phones/browsers
+  SYNC_CONFIGS.forEach((cfg) => {
+    const dbRef = ref(db, cfg.path);
+    onValue(dbRef, (snapshot) => {
+      const val = snapshot.val();
+      const list = Array.isArray(val) ? val : [];
+
+      isApplyingRemote = true;
+      try {
+        originalLocalSetItem(cfg.storageKey, JSON.stringify(list));
+        cfg.render();
+        refreshAllPreviews();
+      } finally {
+        isApplyingRemote = false;
+      }
+    });
+  });
+</script>
+
   </body>
 </html>
