@@ -162,9 +162,9 @@
       </div>
 
       <!-- Diver List -->
-      <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Crew Detailes</h2>
+      <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Diver Detailes</h2>
       <div>
-        <label id="diverInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Crews</label>
+        <label id="diverInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Diver</label>
 
         <div class="flex gap-2 mb-2 pb-1.5">
           <input type="hidden" id="editDiverOldName" value="">
@@ -198,7 +198,7 @@
         <pre id="livePreviewBox" class="bg-navy-900 font-mono border border-navy-700 rounded-lg shadow-lg text-xs text-white p-3 whitespace-pre-wrap min-h-[44px]"></pre>
       </div>
       <div class="text-center">
-        <button onclick="shareToViber()" class="underline text-xs font-bold text-navy-accent hover:text-navy-accent/30 uppercase pt-2">
+        <button onclick="shareDepToViber()" class="underline text-xs font-bold text-navy-accent hover:text-navy-accent/30 uppercase pt-2">
           Share To Viber!
         </button>
       </div>
@@ -1119,6 +1119,20 @@
           }
         } catch (err) {
             console.error('Copy Failed:', err);
+        }
+      }
+
+      //Share Dep
+      function shareDepToViber() {
+        const text = document.getElementById('livePreviewBox').innerText;
+
+        if (navigator.share) {
+          navigator.share({
+            text: text
+          }).catch((error) => console.log('Share cancelled or failed:', error));
+        } else {
+          const encodedText = encodeURIComponent(text);
+          window.location.href = `viber://forward?text=${encodedText}`;
         }
       }
 
