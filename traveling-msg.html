@@ -132,7 +132,7 @@
        <div>
         <label for="timeInput" class="block text-xs font-medium text-slate-300 mb-1">Select Time</label>
         <div class="flex gap-2 pb-2.5">
-          <input type="time" id="timeInput" onchange="updateLivePreview(); updateArrivalLivePreview();" class="text-center w-full bg-navy-900 hover:bg-navy-900/50 text-white text-xs border border-navy-700 rounded-lg p-2">
+          <input type="time" id="timeInput" onchange="updateLivePreview(); updateArrivalLivePreview();" class="text-center w-full bg-navy-900 hover:bg-navy-900/50 text-white text-xs border border-navy-700 text-center rounded-lg p-2">
           <button type="button" id="timeInputBtn" onclick="currentTime()" class="bg-navy-accent/20 hover:bg-navy-accent/10 border border-navy-accent/20 rounded-lg px-3 py-1.5 font-bold text-center text-xs transition">Now</button>
         </div>
        </div>
@@ -1157,6 +1157,8 @@
         <p>&copy; 2026 CG HC &bull; All rights reserved.</p>
       </div>
     </footer>
+
+    
     <!--Data-Base for live updates-->
     <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -1181,216 +1183,130 @@
   const db = getDatabase(app);
 
   let isApplyingRemote = false;
-  const originalLocalSetItem = localStorage.setItem.bind(localStorage);
-
-  const SYNC_CONFIGS = [
-    {
-      path: "portal/crew",
-      storageKey: typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person",
-      render: () => {
-        if (typeof renderCrewListBox === "function") renderCrewListBox();
-      }
-    },
-    {
-      path: "portal/divers",
-      storageKey: typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver",
-      render: () => {
-        if (typeof renderDiverListBox === "function") renderDiverListBox();
-      }
-    },
-    {
-      path: "portal/units",
-      storageKey: typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units",
-      render: () => {
-        if (typeof renderUnitsDropdown === "function") renderUnitsDropdown();
-      }
-    },
-    {
-      path: "portal/locations",
-      storageKey: typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs",
-      render: () => {
-        if (typeof renderLocationsDropdown === "function") renderLocationsDropdown();
-      }
-    }
-  ];
-
-  function refreshAllPreviews() {
-    if (typeof updateLivePreview === "function") updateLivePreview();
-    if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
-  }
-
-  // Intercept localStorage writes for synced lists and push to Firebase
-  localStorage.setItem = function (key, value) {
-    originalLocalSetItem(key, value);
-
-    if (isApplyingRemote) return;
-
-    const match = SYNC_CONFIGS.find((cfg) => cfg.storageKey === key);
-    if (match) {
-      let parsed = [];
-      try {
-        const temp = JSON.parse(value);
-        if (Array.isArray(temp)) parsed = temp;
-      } catch (e) {
-        parsed = [];
-      }
-      set(ref(db, match.path), parsed).catch((err) => {
-        console.error(`Firebase sync error (${match.path}):`, err);
-      });
-    }
-  };
-
-  // Also hook saveCrewStorage & saveDiverStorage if present
-  if (typeof saveCrewStorage === "function") {
-    const prevSaveCrew = saveCrewStorage;
-    window.saveCrewStorage = function (list) {
-      prevSaveCrew(list);
-      if (!isApplyingRemote) {
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import {
-    getDatabase,
-    ref,
-    set,
-    onValue
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDFAIECvEP9YxaB3usMa2r0WXRGKLFmyqM",
-    authDomain: "hc-ops-portal.firebaseapp.com",
-    databaseURL: "https://hc-ops-portal-default-rtdb.firebaseio.com",
-    projectId: "hc-ops-portal",
-    storageBucket: "hc-ops-portal.firebasestorage.app",
-    messagingSenderId: "1061155687328",
-    appId: "1:1061155687328:web:0f028c31902a525a4832c5"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  let isApplyingRemote = false;
-  const originalLocalSetItem = localStorage.setItem.bind(localStorage);
+  const rawSetItem = localStorage.setItem.bind(localStorage);
 
   const CREW_KEY = typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person";
   const DIVER_KEY = typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver";
   const UNIT_KEY = typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units";
   const LOC_KEY = typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs";
 
-  function getLocalList(key) {
+  function readArray(key) {
     try {
       const parsed = JSON.parse(localStorage.getItem(key));
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }
 
-  function extractNames(list) {
-    return (Array.isArray(list) ? list : [])
-      .map((item) => (typeof item === "string" ? item : item?.name))
+  function namesOnly(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .map((item) => (typeof item === "string" ? item.trim() : item?.name?.trim()))
       .filter(Boolean);
   }
 
-  // Merge cloud names with this phone's local checkbox state
-  function mergeNamesWithLocalSelection(cloudRaw, localKey) {
-    const cloudNames = extractNames(cloudRaw);
-    const localList = getLocalList(localKey);
-    const localSelectionMap = new Map(
-      localList.map((item) => [item.name.trim().toLowerCase(), Boolean(item.selected)])
-    );
-
-    return cloudNames.map((name) => {
-      const key = name.trim().toLowerCase();
-      return {
-        name,
-        selected: localSelectionMap.has(key) ? localSelectionMap.get(key) : false
-      };
-    });
+  function pushNames(path, list) {
+    if (isApplyingRemote) return;
+    set(ref(db, path), namesOnly(list)).catch((err) => console.error(path, err));
   }
 
-  function refreshAllPreviews() {
+  function pushArray(path, list) {
+    if (isApplyingRemote) return;
+    set(ref(db, path), Array.isArray(list) ? list : []).catch((err) => console.error(path, err));
+  }
+
+  function refreshUI() {
     if (typeof updateLivePreview === "function") updateLivePreview();
     if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
   }
 
-  // Push only name lists (no checkbox state) when localStorage changes
+  // Hook direct localStorage.setItem calls
   localStorage.setItem = function (key, value) {
-    originalLocalSetItem(key, value);
+    rawSetItem(key, value);
     if (isApplyingRemote) return;
 
     let parsed = [];
     try {
       const temp = JSON.parse(value);
       if (Array.isArray(temp)) parsed = temp;
-    } catch (e) {
+    } catch {
       parsed = [];
     }
 
-    if (key === CREW_KEY) {
-      set(ref(db, "portal/crew"), extractNames(parsed)).catch(console.error);
-    } else if (key === DIVER_KEY) {
-      set(ref(db, "portal/divers"), extractNames(parsed)).catch(console.error);
-    } else if (key === UNIT_KEY) {
-      set(ref(db, "portal/units"), parsed).catch(console.error);
-    } else if (key === LOC_KEY) {
-      set(ref(db, "portal/locations"), parsed).catch(console.error);
-    }
+    if (key === CREW_KEY) pushNames("portal/crew", parsed);
+    else if (key === DIVER_KEY) pushNames("portal/divers", parsed);
+    else if (key === UNIT_KEY) pushArray("portal/units", parsed);
+    else if (key === LOC_KEY) pushArray("portal/locations", parsed);
   };
 
-  // Listen to Crew names -> preserve local checkboxes
-  onValue(ref(db, "portal/crew"), (snapshot) => {
-    const merged = mergeNamesWithLocalSelection(snapshot.val(), CREW_KEY);
-    isApplyingRemote = true;
-    try {
-      originalLocalSetItem(CREW_KEY, JSON.stringify(merged));
-      if (typeof renderCrewListBox === "function") renderCrewListBox();
-      refreshAllPreviews();
-    } finally {
-      isApplyingRemote = false;
-    }
-  });
+  // Also hook helper functions if they exist
+  if (typeof saveCrewStorage === "function") {
+    const origCrew = saveCrewStorage;
+    window.saveCrewStorage = function (list) {
+      origCrew(list);
+      pushNames("portal/crew", list);
+    };
+  }
 
-  // Listen to Diver names -> preserve local checkboxes
-  onValue(ref(db, "portal/divers"), (snapshot) => {
-    const merged = mergeNamesWithLocalSelection(snapshot.val(), DIVER_KEY);
-    isApplyingRemote = true;
-    try {
-      originalLocalSetItem(DIVER_KEY, JSON.stringify(merged));
-      if (typeof renderDiverListBox === "function") renderDiverListBox();
-      refreshAllPreviews();
-    } finally {
-      isApplyingRemote = false;
-    }
-  });
+  if (typeof saveDiverStorage === "function") {
+    const origDiver = saveDiverStorage;
+    window.saveDiverStorage = function (list) {
+      origDiver(list);
+      pushNames("portal/divers", list);
+    };
+  }
 
-  // Listen to Units
-  onValue(ref(db, "portal/units"), (snapshot) => {
-    const val = snapshot.val();
-    const list = Array.isArray(val) ? val : [];
-    isApplyingRemote = true;
-    try {
-      originalLocalSetItem(UNIT_KEY, JSON.stringify(list));
-      if (typeof renderUnitsDropdown === "function") renderUnitsDropdown();
-      refreshAllPreviews();
-    } finally {
-      isApplyingRemote = false;
-    }
-  });
+  function listenPersonList(path, key, renderFnName) {
+    onValue(ref(db, path), (snap) => {
+      const cloudNames = namesOnly(snap.val());
+      const localItems = readArray(key);
+      const selectedMap = new Map(
+        localItems.map((item) => [String(item?.name || "").trim().toLowerCase(), Boolean(item?.selected)])
+      );
 
-  // Listen to Locations
-  onValue(ref(db, "portal/locations"), (snapshot) => {
-    const val = snapshot.val();
-    const list = Array.isArray(val) ? val : [];
-    isApplyingRemote = true;
-    try {
-      originalLocalSetItem(LOC_KEY, JSON.stringify(list));
-      if (typeof renderLocationsDropdown === "function") renderLocationsDropdown();
-      refreshAllPreviews();
-    } finally {
-      isApplyingRemote = false;
-    }
-  });
-</script>
+      const merged = cloudNames.map((name) => ({
+        name,
+        selected: selectedMap.get(name.toLowerCase()) || false
+      }));
+
+      isApplyingRemote = true;
+      try {
+        rawSetItem(key, JSON.stringify(merged));
+        if (typeof window[renderFnName] === "function") {
+          window[renderFnName]();
+        }
+        refreshUI();
+      } finally {
+        isApplyingRemote = false;
+      }
+    });
+  }
+
+  function listenSimpleList(path, key, renderFnName) {
+    onValue(ref(db, path), (snap) => {
+      const val = snap.val();
+      const list = Array.isArray(val) ? val : [];
+
+      isApplyingRemote = true;
+      try {
+        rawSetItem(key, JSON.stringify(list));
+        if (typeof window[renderFnName] === "function") {
+          window[renderFnName]();
+        }
+        refreshUI();
+      } finally {
+        isApplyingRemote = false;
+      }
+    });
+  }
+
+  listenPersonList("portal/crew", CREW_KEY, "renderCrewListBox");
+  listenPersonList("portal/divers", DIVER_KEY, "renderDiverListBox");
+  listenSimpleList("portal/units", UNIT_KEY, "renderUnitsDropdown");
+  listenSimpleList("portal/locations", LOC_KEY, "renderLocationsDropdown");
+    </script>
+    
 
   </body>
 </html>
