@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HC Portal — Travel Message</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                900:'#0b1329',
+                800: '#1c2541',
+                700: '#3a506b',
+                accent: '#48cae4'
+              }
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  
+<body class="bg-navy-900 text-navy-accent min-h-screen flex flex-col justify-between p-4">
+
+  <div class="w-full mx-auto space-y-4">
+      
+    <!-- header -->
+    <header class="flex items-center justify-between py-2 px-3 border-b border-navy-700">
+      <!-- Title image left -->
+      <img src="cg2.png" alt="Left Logo" class="w-10 h-10 object-contain rounded-lg">
+        
+      <!-- Title text -->
+      <div class="text-center">
+        <h1 class="text-lg font-bold uppercase tracking-wider text-navy-accent">Travel Message Generator</h1>
+        <p class="text-xs text-slate-400">Mobile Auto-msg generator</p>
+      </div>
+        
+      <!-- Go Back -->
+      <div>
+        <a href="index.html" class="inline-block">
+          <div class="w-10 h-10 rounded-full border border-navy-accent/80 hover:bg-navy-700 pl-1 flex item-center justify-center hover transition">
+            <span class="text-2xl font-bold text-navy-accent">&larrb;</span>
+          </div>
+        </a>
+      </div>
+    </header>
+    
+    <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
+      <h2 class="block text-xs font-semibold tracking-wider text-navy-accent border-b border-navy-700 pb-1">Movement Details</h2>
+      
+      <!-- Vessels Selection -->
+      <div>
+        <label id="unitInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Vessel</label>
+        <div class="flex gap-2 mb-2">
+          <input type="hidden" id="editUnitOldName" value="">
+          <input type="text" id="newUnitInput" placeholder="Add Vessel (e.g. HC113)..." class="flex-1 bg-navy-900 hover:bg-navy-900/50 border border-navy-700 rounded-lg p-2 text-xs text-white">
+          <button type="button" id="saveUnitBtn" onclick="saveUnit()" class="bg-navy-accent/20 hover:bg-navy-accent/10 text-navy-accent border border-navy-accent/20 px-3 py-1.5 rounded-lg text-xs font-bold text-center transition">
+            + Add
+          </button>
+          <button type="button" id="cancelUnitEditBtn" onclick="cancelUnitEdit()" style="display: none;" class="text-white bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 text-center rounded-lg text-xs transition">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 pb-4">
+          <select id="unitSelect" onchange="handleUnitChange()" class="flex-1 bg-navy-900 hover:bg-navy-900/80 px-3 py-2 border border-navy-700 rounded-lg text-xs text-white"></select>
+          <div id="customUnitActions" style="display: none;" class="flex item-center gap-2 flex-shrink-0">
+            <button type="button" onclick="editSelectedUnit()" class="bg-slate-800 hover:bg-slate-700 rounded-lg text-navy-accent border border-navy-accent/20 px-2.5 py-2 rounded-lg text-xs transition font-semibold text-center">
+              Edit
+            </button>
+            <button type="button" onclick="deleteSelectedUnit()" class="bg-slate-800 hover:bg-navy-700 rounded-lg text-red-400 text-xs border border-navy-accent/20 px-2.5 py-2 transition text-center">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Travel Msg -->
+      <div>
+        <label id="locInputLabel" class="text-slate-300 font-medium text-xs mb-1">Select Location</label>
+        <div class="flex gap-2 mb-2">
+          <input type="hidden" id="editLocOldName" value="">
+          <input type="text" id="newLocInput" placeholder="Add Island/Origin..." class="flex-1 bg-navy-900 hover:bg-navy-900/50 border border-navy-700 rounded-lg p-2 text-xs text-white">
+          <button type="button" id="saveLocBtn" onclick="saveLoc()" class="bg-navy-accent/20 hover:bg-navy-accent/10 text-navy-accent border border-navy-accent/20 px-3 py-1.5 rounded-lg font-bold text-center text-xs transition">
+            + Add
+          </button>
+          <button type="button" id="cancelLocEditBtn" onclick="cancelLocEdit()" style="display: none;" class="text-white bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 text-center rounded-lg text-xs transition">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <label id="depInputLabel" class="text-xs font-medium text-slate-300">Departure</label>
+        <label id="destInputLabel" class="text-xs font-medium text-slate-300">Arrival</label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="flex items-center gap-2 pb-4">
+          <select id="depSelect" onchange="handleDepChange()" class="flex-1 bg-navy-900 hover:bg-navy-900/80 px-3 py-2 border border-navy-700 rounded-lg text-xs text-white"></select>
+          <div id="customDepActions" style="display: none;" class="flex item-center gap-2 flex-shrink-0">
+            <button type="button" onclick="editSelectedDep()" class="bg-slate-800 hover:bg-slate-700 rounded-lg text-navy-accent border border-navy-accent/20 px-2.5 py-2 text-xs transition font-semibold text-center">
+              Edit
+            </button>
+            <button type="button" onclick="deleteSelectedDep()" class="bg-slate-800 hover:bg-navy-700 rounded-lg text-red-400 text-xs border border-navy-accent/20 px-2.5 py-2 transition text-center">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="flex item-center gap-2 pb-4">
+          <select id="destSelect" onchange="handleDestChange()" class="flex-1 bg-navy-900 hover:bg-navy-900/80 px-3 py-2 border border-navy-700 rounded-lg text-xs text-white"></select>
+          <div id="customDestActions" style="display: none;" class="flex item-center gap-2 flex-shrink-0">
+            <button type="button" onclick="editSelectedDest()" class="bg-slate-800 hover:bg-slate-700 rounded-lg text-navy-accent border border-navy-accent/20 px-2.5 py-2 rounded-lg text-xs transition font-semibold text-center">
+              Edit
+            </button>
+            <button type="button" onclick="deleteSelectedDest()" class="bg-slate-800 hover:bg-navy-700 rounded-lg text-red-400 text-xs border border-navy-accent/20 px-2.5 py-2 transition text-center">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Sections -->
+       <div>
+        <label for="timeInput" class="block text-xs font-medium text-slate-300 mb-1">Select Time</label>
+        <div class="flex gap-2 pb-2.5">
+          <input type="time" id="timeInput" onchange="updateLivePreview(); updateArrivalLivePreview();" class="text-center w-full bg-navy-900 hover:bg-navy-900/50 text-white text-xs border border-navy-700 rounded-lg p-2">
+          <button type="button" id="timeInputBtn" onclick="currentTime()" class="bg-navy-accent/20 hover:bg-navy-accent/10 border border-navy-accent/20 rounded-lg px-3 py-1.5 font-bold text-center text-xs transition">Now</button>
+        </div>
+       </div>
+
+       <!-- Crew List -->
+        <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Crew Detailes</h2>
+        <div>
+        <label id="crewInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Crews</label>
+
+        <div class="flex gap-2 mb-2 pb-1.5">
+          <input type="hidden" id="editCrewOldName" value="">
+          <input type="text" id="newCrewInput" placeholder="Add Crew (e.g. SN Rank Name - Phone no)..." class="flex-1 bg-navy-900 hover:bg-navy-900/50 border border-navy-700 rounded-lg p-2 text-xs text-white">
+          <button type="button" id="saveCrewBtn" onclick="saveCrew()" class="bg-navy-accent/20 hover:bg-navy-accent/10 text-navy-accent border border-navy-accent/20 px-3 py-1.5 rounded-lg text-xs font-bold text-center transition">
+            + Add
+          </button>
+          <button type="button" id="cancelCrewEditBtn" onclick="cancelCrewEdit()" style="display: none;" class="text-white bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 text-center rounded-lg text-xs transition">
+            Cancel
+          </button>
+        </div>
+        <div class="flex justify-between items-center p-1.5">
+          <label id="noCrewList" class="text-xs font-medium text-red-400">Crew List</label>
+          <button type="button" onclick="clearAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
+        </div>
+        <div id="manageCrewList" role="listBox" aria-multiselectable="true" class="bg-navy-900 border border-navy-700 rounded-lg p-2">
+          <span id="noCrewLabel" class="text-xs italic font-mono tracking-wider text-gray-500">Just add a crew buddy!</span>
+        </div>
+      </div>
+
+      <!-- Diver List -->
+      <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Crew Detailes</h2>
+      <div>
+        <label id="diverInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Crews</label>
+
+        <div class="flex gap-2 mb-2 pb-1.5">
+          <input type="hidden" id="editDiverOldName" value="">
+          <input type="text" id="newDiverInput" placeholder="Add Crew (e.g. SN Rank Name - Phone no)..." class="flex-1 bg-navy-900 hover:bg-navy-900/50 border border-navy-700 rounded-lg p-2 text-xs text-white">
+          <button type="button" id="saveDiverBtn" onclick="saveDiver()" class="bg-navy-accent/20 hover:bg-navy-accent/10 text-navy-accent border border-navy-accent/20 px-3 py-1.5 rounded-lg text-xs font-bold text-center transition">
+            + Add
+          </button>
+          <button type="button" id="cancelDiverEditBtn" onclick="cancelDiverEdit()" style="display: none;" class="text-white bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 text-center rounded-lg text-xs transition">
+            Cancel
+          </button>
+        </div>
+        <div class="flex justify-between items-center p-1.5">
+          <label id="noDiverList" class="text-xs font-medium text-red-400">Crew List</label>
+          <button type="button" onclick="unselectAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
+        </div>
+        <div id="manageDiverList" role="listBox" aria-multiselectable="true" class="bg-navy-900 border border-navy-700 rounded-lg p-2">
+          <span id="noDiverLabel" class="text-xs italic font-mono tracking-wider text-gray-500">Just add a crew buddy!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Preview -->
+    <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
+      <div>
+        <div class="block flex justify-between p-1 mb-2">
+          <span class="text-xs font-semibold tracking-wide text-navy-accent">Depature Live Preview</span>
+          <button type="button" id="copyPreviewBtn" onclick="copyLivePreview()" class="font-mono text-xs tracking-wider font-semibold text-slate-400 underline hover:text-slate-100 transition">
+            Copy
+          </button>
+        </div>
+        <pre id="livePreviewBox" class="bg-navy-900 font-mono border border-navy-700 rounded-lg shadow-lg text-xs text-white p-3 whitespace-pre-wrap min-h-[44px]"></pre>
+      </div>
+      <div class="text-center">
+        <button onclick="shareToViber()" class="underline text-xs font-bold text-navy-accent hover:text-navy-accent/30 uppercase pt-2">
+          Share To Viber!
+        </button>
+      </div>
+    </section>
+
+    <!-- Arival Live Preview -->
+     <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
+      <div>
+        <div class="block flex justify-between p-1 mb-2">
+          <span class="text-xs font-semibold tracking-wide text-navy-accent">Arrival Live Preview</span>
+          <button type="button" id="copyArrivalPreviewBtn" onclick="copyArrivalLivePreview()" class="font-mono text-xs tracking-wider font-semibold text-slate-400 underline hover:text-slate-100 transition">
+            Copy
+          </button>
+        </div>
+        <pre id="liveArrivalPreviewBox" class="bg-navy-900 font-mono border border-navy-700 rounded-lg shadow-lg text-xs text-white p-3 whitespace-pre-wrap min-h-[44px]"></pre>
+      </div>
+      <div class="text-center">
+        <button onclick="shareToViber()" class="underline text-xs font-bold text-navy-accent hover:text-navy-accent/30 uppercase pt-2">
+          Share To Viber!
+        </button>
+      </div>
+    </section>
+    
+    <!-- Function Container -->
+    <script>
+      const PERSON_STORAGE_KEY = 'hc-saved-person';
+      const DIVER_STORAGE_KEY = 'hc-saved-diver';
+      const UNIT_STORAGE_KEY = 'hc-saved-units';
+      const LOC_STORAGE_KEY = 'hc-saved-locs';
+      const DEFAULT_UNITS = ['HC113', 'HC112', 'HC137'];
+      const DEFAULT_LOCATION = ['hulhumale', 'male', 'aarah', 'villimale', 'thilafushi', 'location'];
+      
+      function getAllUnits() {
+        let savedUnits = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(UNIT_STORAGE_KEY));
+          if (Array.isArray(parsed)) savedUnits = parsed;
+        } catch (e) {
+          savedUnits = [];
+        }
+        return [...new Set([...DEFAULT_UNITS, ...savedUnits])];
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const testKey = 'hc_storage-check';
+        const previous = localStorage.getItem(testKey);
+        const current = 'run_' + Date.now();
+        localStorage.setItem(testKey, current);
+
+        console.log('Previous saved value:', previous);
+        console.log('New saved value:', current);
+
+        renderUnitsDropdown();
+        renderLocationsDropdown();
+        renderCrewListBox();
+        renderDiverListBox();
+        if (typeof renderLocationsDropdown === 'function') renderLocationsDropdown();
+        if (typeof refreshUi === 'function') refreshUi();
+        updateLivePreview();
+        updateArrivalLivePreview();
+
+        document.getElementById('unitSelect').addEventListener('change', () => {
+          toggleCustomUnitActions();
+          if (typeof refreshUi === 'function') refreshUi();
+          updateLivePreview();
+          updateArrivalLivePreview();
+        });
+
+        document.getElementById('destSelect').addEventListener('change', () => {
+          toggleCustomDestActions();
+          if (typeof refreshUi === 'function') refreshUi();
+          updateLivePreview();
+          updateArrivalLivePreview();
+        });
+
+        document.getElementById('depSelect').addEventListener('change', () => {
+          toggleCustomDepActions();
+          if (typeof refreshUi === 'function') refreshUi();
+          updateLivePreview();
+          updateArrivalLivePreview();
+        });
+
+        document.getElementById('newCrewInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveCrew();
+          }
+        });
+
+        document.getElementById('newDiverInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveDiver();
+          }
+        });
+
+        currentTime();
+        updateLivePreview();
+        if (typeof updateArrivalLivePreview === 'function') {
+          updateArrivalLivePreview();
+        }
+      });
+
+      function refreshUi() {
+        renderUnitsDropdown();
+        renderCrewListBox();
+        renderCrewListBox();
+        renderLocationsDropdown();
+        toggleCustomUnitActions();
+        toggleCustomDepActions();
+        toggleCustomDestActions();
+      }
+
+      function currentTime() {
+        const timeInput = document.getElementById('timeInput');
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        timeInput.value = `${hours}:${minutes}`;
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function saveUnit() {
+        const input = document.getElementById('newUnitInput');
+        const oldNameInput = document.getElementById('editUnitOldName');
+        const unitName = input.value.trim();
+
+        if(!unitName) return;
+
+        let savedUnits = JSON.parse(localStorage.getItem(UNIT_STORAGE_KEY)) || [];
+        
+        const normalizedNew = unitName.toLowerCase();
+        const existsInDefault = DEFAULT_UNITS.some((u) => u.toLowerCase() === normalizedNew);
+
+        if (oldNameInput.value === '') {
+          //Vessel add
+          const existsInSaved = savedUnits.some((u) => u.toLowerCase() === normalizedNew);
+          if (!existsInDefault && !existsInSaved) {
+            savedUnits.push(unitName);
+          }
+        } else {
+          //Vessel edit
+          const oldName = oldNameInput.value;
+          const idx = savedUnits.indexOf(oldName);
+
+          if (idx !== -1) {
+            if (DEFAULT_UNITS.includes(unitName) || (savedUnits.includes(unitName) && unitName !== oldName)) {
+              alert(`"${unitName}" already exist in the list.`);
+              return;
+            }
+            savedUnits[idx] = unitName;
+          }
+          cancelUnitEdit();
+        }
+
+        localStorage.setItem(UNIT_STORAGE_KEY, JSON.stringify(savedUnits));
+        input.value = '';
+        renderUnitsDropdown(unitName);
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function renderUnitsDropdown(selectedUnit = '') {
+        const select = document.getElementById('unitSelect');
+        const currentSection = selectedUnit || select.value;
+        const units = getAllUnits();
+
+        select.innerHTML = '';
+
+        units.forEach((unit, idx) => {
+          const option = document.createElement('option');
+          option.value = unit;
+          option.textContent = unit;
+
+          if (currentSection ? unit === currentSection : idx === 0) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+        toggleCustomUnitActions();
+      }
+
+      function handleUnitChange() {
+        toggleCustomUnitActions();
+        updateLivePreview();
+      }
+
+      function toggleCustomUnitActions() {
+        const selected = document.getElementById('unitSelect').value;
+        const actions = document.getElementById('customUnitActions');
+        const isCustom = selected && !DEFAULT_UNITS.includes(selected);
+
+        actions.style.display = isCustom ? 'flex' : 'none';
+      }
+
+      function editSelectedUnit() {
+        const selected = document.getElementById('unitSelect').value;
+        if (!selected || DEFAULT_UNITS.includes(selected)) return;
+
+        document.getElementById('newUnitInput').value = selected;
+        document.getElementById('editUnitOldName').value = selected;
+        document.getElementById('unitInputLabel').textContent = 'Edit Custom Vessel';
+        document.getElementById('saveUnitBtn').textContent = 'Update';
+        document.getElementById('cancelUnitEditBtn').style.display = 'inline-block';
+        document.getElementById('newUnitInput').focus();
+      }
+
+      function cancelUnitEdit() {
+        document.getElementById('newUnitInput').value = '';
+        document.getElementById('editUnitOldName').value = '';
+        document.getElementById('unitInputLabel').textContent = 'Vessel / Unit';
+        document.getElementById('saveUnitBtn').textContent = '+ Add';
+        document.getElementById('cancelUnitEditBtn').style.display = 'none';
+      }
+
+      function deleteSelectedUnit() {
+        const selected = document.getElementById('unitSelect').value;
+        if(!selected || DEFAULT_UNITS.includes(selected)) return;
+
+        if (!confirm(`Are you sure you want to delete "${selected}"?`)) {
+          return;
+        }
+
+        let savedUnits = JSON.parse(localStorage.getItem(UNIT_STORAGE_KEY)) || [];
+        savedUnits = savedUnits.filter(unit => unit !== selected);
+        localStorage.setItem(UNIT_STORAGE_KEY, JSON.stringify(savedUnits));
+
+        cancelUnitEdit();
+        renderUnitsDropdown();
+        updateLivePreview();
+      }
+
+      function renderLocationsDropdown(selectedDep = '', selectedDest = '') {
+        const selectDep = document.getElementById('depSelect');
+        const currentDepSection = selectedDep || selectDep.value;
+        const selectDest = document.getElementById('destSelect');
+        const currentDestSection = selectedDest || selectDest.value;
+        const locs = getAllLoc();
+
+        selectDest.innerHTML = '';
+        selectDep.innerHTML = '';
+        locs.forEach((loc, idxLoc) => {
+          const optionDep = document.createElement('option');
+          const optionDest = document.createElement('option'); 
+          optionDep.value = loc;
+          optionDep.textContent = loc;
+          //Dest
+          optionDest.value = loc;
+          optionDest.textContent = loc;
+
+          if (currentDestSection ? loc === currentDestSection : idxLoc === 0) {
+            optionDest.selected = true;
+          }
+          selectDest.appendChild(optionDest);
+
+          if (currentDepSection ? loc === currentDepSection : idxLoc === 0) {
+            optionDep.selected = true;
+          }
+          selectDep.appendChild(optionDep);
+        });
+        toggleCustomDepActions();
+        toggleCustomDestActions();
+      }
+
+      function handleDestChange() {
+        toggleCustomDestActions();
+        updateLivePreview();
+      }
+
+      function handleDepChange() {
+        toggleCustomDepActions();
+        updateLivePreview();
+      }
+
+      function getAllLoc() {
+        let savedLocs = [];
+        try {
+          const parsedLoc = JSON.parse(localStorage.getItem(LOC_STORAGE_KEY));
+          if (Array.isArray(parsedLoc)) savedLocs = parsedLoc;
+        } catch (e) {
+          savedLocs = [];
+        }
+        return [...new Set([...DEFAULT_LOCATION, ...savedLocs])];
+      }
+
+      function saveLoc() {
+        const locInput = document.getElementById('newLocInput');
+        const locOldName = document.getElementById('editLocOldName');
+        const locName = locInput.value.trim();
+
+        if(!locName) return;
+
+        let savedLocs = JSON.parse(localStorage.getItem(LOC_STORAGE_KEY)) || [];
+
+        const normalizedNewLoc = locName.toLowerCase();
+        const existsInDefaultLoc = DEFAULT_LOCATION.some((u) => u.toLowerCase() === normalizedNewLoc);
+        //From Add
+        if (locOldName.value === '') {
+          const existsInSavedLoc = savedLocs.some((u) => u.toLowerCase() === normalizedNewLoc);
+          if (!existsInDefaultLoc && !existsInSavedLoc) {
+            savedLocs.push(locName);
+          }
+        } else {
+          //To Edit
+          const oldLoc = locOldName.value;
+          const idxLoc = savedLocs.indexOf(oldLoc);
+
+          if (idxLoc !== -1) {
+            if (DEFAULT_LOCATION.includes(locName) || (savedLocs.includes(locName) && locName !== oldLoc)) {
+              alert(`"${locName}" already exist in the list.`);
+              return;
+            }
+            savedLocs[idxLoc] = locName;
+          }
+          cancelLocEdit();
+        }
+
+        localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify(savedLocs));
+        locInput.value = '';
+        renderLocationsDropdown(locName);
+        updateLivePreview();
+      }
+
+      function toggleCustomDepActions() {
+        const selectedDepName = document.getElementById('depSelect').value;
+        const actionsDepName = document.getElementById('customDepActions');
+        const iscustomDep = selectedDepName && !DEFAULT_LOCATION.includes(selectedDepName);
+        
+        actionsDepName.style.display = iscustomDep ? 'flex' : 'none';
+      }
+
+      function editSelectedDep() {
+        const selectedDepName = document.getElementById('depSelect').value;
+        if (!selectedDepName || DEFAULT_LOCATION.includes(selectedDepName)) return;
+
+        document.getElementById('newLocInput').value = selectedDepName;
+        document.getElementById('editLocOldName').value = selectedDepName;
+        document.getElementById('locInputLabel').textContent = 'Edit Custom Location';
+        document.getElementById('saveLocBtn').textContent = 'Update';
+        document.getElementById('cancelLocEditBtn').style.display = 'inline-block';
+        document.getElementById('newLocInput').focus();
+      }
+      
+      function cancelLocEdit() {
+        document.getElementById('newLocInput').value = '';
+        document.getElementById('editLocOldName').value = '';
+        document.getElementById('locInputLabel').textContent = 'Select Location';
+        document.getElementById('saveLocBtn').textContent = '+ Add';
+        document.getElementById('cancelLocEditBtn').style.display = 'none';
+      }
+      
+      function deleteSelectedDep() {
+        const selectedDepName = document.getElementById('depSelect').value;
+        if(!selectedDepName || DEFAULT_LOCATION.includes(selectedDepName)) return;
+
+        if (!confirm(`Are you sure you want to delete "${selectedDepName}"?`)) {
+          return;
+        }
+
+        let savedLocs = JSON.parse(localStorage.getItem(LOC_STORAGE_KEY)) || [];
+        savedLocs = savedLocs.filter(loc => loc !== selectedDepName);
+        localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify(savedLocs));
+
+        cancelLocEdit();
+        renderLocationsDropdown();
+        updateLivePreview();
+      }
+
+      //Dest Container
+      function toggleCustomDestActions() {
+        const selectedDestName = document.getElementById('destSelect').value;
+        const actionsDestName = document.getElementById('customDestActions');
+        const isCustomDest = selectedDestName && !DEFAULT_LOCATION.includes(selectedDestName);
+        
+        actionsDestName.style.display = isCustomDest ? 'flex' : 'none';
+      }
+
+      function editSelectedDest() {
+        const selectedDestName = document.getElementById('destSelect').value;
+        if (!selectedDestName || DEFAULT_LOCATION.includes(selectedDestName)) return;
+
+        document.getElementById('newLocInput').value = selectedDestName;
+        document.getElementById('editLocOldName').value = selectedDestName;
+        document.getElementById('locInputLabel').textContent = 'Edit Custom Location';
+        document.getElementById('saveLocBtn').textContent = 'Update';
+        document.getElementById('cancelLocEditBtn').style.display = 'inline-block';
+        document.getElementById('newLocInput').focus();
+      }
+
+      function cancelLocEdit() {
+        document.getElementById('newLocInput').value = '';
+        document.getElementById('editLocOldName').value = '';
+        document.getElementById('locInputLabel').textContent = 'Select Location';
+        document.getElementById('saveLocBtn').textContent = '+ Add';
+        document.getElementById('cancelLocEditBtn').style.display = 'none';
+      }
+
+      function deleteSelectedDest() {
+        const selectedDestName = document.getElementById('destSelect').value;
+        if(!selectedDestName || DEFAULT_LOCATION.includes(selectedDestName)) return;
+
+        if (!confirm(`Are you sure you want to delete "${selectedDestName}"?`)) {
+          return;
+        }
+
+        let savedLocs = JSON.parse(localStorage.getItem(LOC_STORAGE_KEY)) || [];
+        savedLocs = savedLocs.filter(loc => loc !== selectedDestName);
+        localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify(savedLocs));
+
+        cancelLocEdit();
+        renderLocationsDropdown();
+        updateLivePreview();
+      }
+      /*
+      function buildTravelMessage() {
+        const select = document.getElementById('unitSelect');
+        const vessel = select ? select.value : '';
+      }
+      */
+
+      // Crew Listbox
+      function getSavedCrew() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PERSON_STORAGE_KEY));
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+        return [];
+      }
+
+      function saveCrewStorage(list) {
+        localStorage.setItem(PERSON_STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function saveCrew() {
+        const input = document.getElementById('newCrewInput');
+        const oldName = document.getElementById('editCrewOldName');
+        const name = input.value.trim();
+        if (!name) return;
+
+        let crewList = getSavedCrew();
+
+        if (!oldName || oldName.value.trim() === '') {
+          //Add Creww
+          const exists = crewList.some(c => c.name.trim().toLowerCase() === name.toLowerCase());
+          if (exists) {
+            alert(`"${name}" already exists in the crew list.`);
+            return;
+          }
+          crewList.push({ name, selected: true });
+        } else {
+          // Edit
+          const prevName = oldName.value.trim();
+          const idx = crewList.findIndex(c => c.name.trim().toLowerCase() === prevName.toLowerCase());
+          if (idx !== -1) {
+            const duplicate = crewList.some((c, i) => i !== idx && c.name.trim().toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+              alert(`"${name}" already exists in the crew list.`);
+              return;
+            }
+            crewList[idx].name = name;
+          }
+          cancelCrewEdit();
+        }
+
+        saveCrewStorage(crewList);
+        input.value = '';
+        renderCrewListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function startEditCrew(name) {
+        const parsed = JSON.parse(localStorage.getItem(PERSON_STORAGE_KEY)) || [];
+        document.getElementById('newCrewInput').value = name;
+        document.getElementById('editCrewOldName').value = name;
+        document.getElementById('crewInputLabel').textContent = 'Edit Crew';
+        document.getElementById('saveCrewBtn').textContent = 'Update';
+        document.getElementById('cancelCrewEditBtn').style.display = 'inline-block';
+        document.getElementById('newCrewInput').focus();
+      }
+
+      function cancelCrewEdit() {
+        document.getElementById('newCrewInput').value = '';
+        document.getElementById('editCrewOldName').value = '';
+        document.getElementById('crewInputLabel').textContent = 'Select Crews';
+        document.getElementById('saveCrewBtn').textContent = '+ Add';
+        document.getElementById('cancelCrewEditBtn').style.display = 'none';
+      }
+
+      function deleteCrew(name) {
+        if (!confirm(`Are you sure you want delete "${name}"?`)) return;
+        let crewList = getSavedCrew().filter(c => c.name !== name);
+        saveCrewStorage(crewList);
+        if (document.getElementById('editCrewOldName').value === name) {
+          cancelCrewEdit();
+        }
+        renderCrewListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function clearAllBtn() {
+        const crewList = getSavedCrew();
+        if (!crewList.length) return;
+        crewList.forEach(c => { c.selected = false; });
+        saveCrewStorage(crewList);
+        renderCrewListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function renderCrewListBox() {
+        const container = document.getElementById('manageCrewList');
+        const countLabel = document.getElementById('noCrewList');
+        const crewList = sortCrewBySN(getSavedCrew());
+
+        container.innerHTML = '';
+
+        const selectedCount = crewList.filter(c => c.selected).length;
+        if (countLabel) {
+          countLabel.textContent = crewList.length
+            ? `Crew List (${selectedCount}/${crewList.length} selected)`
+            : `Crew List`;
+        } 
+
+        if (!crewList.length) {
+          const empty = document.createElement('span');
+          empty.id = 'emptyCrewLabel';
+          empty.className = 'text-xs italic font-mono tracking-wider text-gray-500';
+          empty.textContent = 'Just add a crew buddy!';
+          container.appendChild(empty);
+          return;
+        }
+
+        container.classList.add('space-y-1.5');
+
+        crewList.forEach(crew => {
+          const row = document.createElement('div');
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', String(crew.selected));
+          row.className = `flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs border transition ${
+            crew.selected
+              ? 'bg-navy-800 border border-navy-accent/40 text-white'
+              : 'bg-navy-900/60 border-navy-700/60 text-slate-400'
+          }`;
+
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 flex-1 cursor-pointer select-none min-w-0';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = crew.selected;
+          checkbox.className = 'accent-[#48cae4] rounded cursor-pointer flex-shrink-0';
+          checkbox.addEventListener('change', () => {
+            const list = getSavedCrew();
+            const target = list.find(c => c.name === crew.name);
+            if (target) target.selected = checkbox.checked;
+            saveCrewStorage(list);
+            renderCrewListBox();
+            updateLivePreview();
+            updateArrivalLivePreview(); 
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'truncate';
+          textSpan.textContent = crew.name;
+
+          label.append(checkbox, textSpan);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 flex-shrink-0';
+          
+          const editBtn =  document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.textContent = 'Edit';
+          editBtn.className = 'bg-slate-800 hover:bg-slate-700 text-navy-accent border border-navy-accent/20 px-2 py-1 rounded text-[11px] font-semibold transition';
+          editBtn.addEventListener('click', () => startEditCrew(crew.name));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'Delete';
+          delBtn.className = 'bg-slate-800 hover:bg-slate-700 text-red-400 border border-navy-accent/20 px-2 py-1 rounded text-[11px] transition';
+          delBtn.addEventListener('click', () => deleteCrew(crew.name));
+
+          actions.append(editBtn, delBtn);
+          row.append(label, actions);
+          container.appendChild(row);
+        });
+      }
+
+      function sortCrewBySN(list) {
+        return [...list].sort((a, b) => {
+          const matchA = a.name.match(/\d+/);
+          const matchB = b.name.match(/\d+/);
+          const snA = matchA ? parseInt(matchA[0], 10) : Infinity;
+          const snB = matchB ? parseInt(matchB[0], 10) : Infinity;
+
+          if (snA !== snB) return snA - snB;
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      function getSelectedCrewLines() {
+        const selected = sortCrewBySN(getSavedCrew()).filter(c => c.selected);
+        if (!selected.length) return '';
+        return '\n\nCREW LIST\n' + selected.map((c, i) => `${c.name}`).join('\n');
+      }
+
+      //Diver List
+      function getSavedDiver() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(DIVER_STORAGE_KEY));
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+        return[];
+      }
+
+      function saveDiverStorage(list) {
+        localStorage.setItem(DIVER_STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function saveDiver() {
+        const input = document.getElementById('newDiverInput');
+        const oldName = document.getElementById('editDiverOldName');
+        const name = input.value.trim();
+        if (!name) return;
+
+        let diverList = getSavedDiver();
+
+        if (!oldName || oldName.value.trim() === '') {
+          //Add Diver
+          const exists = diverList.some(c => c.name.trim().toLowerCase() === name.toLowerCase());
+          if (exists) {
+            alert(`"${name}" already exists in the diver list.`);
+            return;
+          }
+          diverList.push({ name, selected: true });
+        } else {
+          //Edit
+          const prevName = oldName.value.trim();
+          const idx = diverList.findIndex(c => c.name.trim().toLowerCase() === prevName.trim().toLowerCase());
+          if (idx !== -1) {
+            const duplicate = diverList.some((c, i) => i !== idx && c.name.trim().toLowerCase() === name.toLowerCase());
+            if (duplicate) {
+              alert(`"${name}" already exists in the diver list.`);
+              return;
+            }
+            diverList[idx].name = name;
+          }
+          cancelDiverEdit();
+        }
+
+        saveDiverStorage(diverList);
+        input.value = '';
+        renderDiverListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function startEditDiver(name) {
+        const parsed = JSON.parse(localStorage.getItem(DIVER_STORAGE_KEY)) || [];
+        document.getElementById('newDiverInput').value = name;
+        document.getElementById('editDiverOldName').value = name;
+        document.getElementById('diverInputLabel').textContent = 'Edit Diver';
+        document.getElementById('saveDiverBtn').textContent = 'Update';
+        document.getElementById('cancelDiverEditBtn').style.display = 'inline-block';
+        document.getElementById('newDiverInput').focus();
+      }
+
+      function cancelDiverEdit() {
+        document.getElementById('newDiverInput').value = '';
+        document.getElementById('editDiverOldName').value = '';
+        document.getElementById('diverInputLabel').textContent = 'Select Diver';
+        document.getElementById('saveDiverBtn').textContent = '+ Add';
+        document.getElementById('cancelDiverEditBtn').style.display = 'none';
+      }
+
+      function deleteDiver(name) {
+        if (!confirm(`Are you sure you want delete "${name}"?`)) return;
+        let diverList = getSavedDiver().filter(c => c.name !== name);
+        saveDiverStorage(diverList);
+        if (document.getElementById('editDiverOldName').value === name) {
+          cancelDiverEdit();
+        }
+        renderDiverListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function unselectAllBtn() {
+        const diverList = getSavedDiver();
+        if (!diverList.length) return;
+        diverList.forEach(c => { c.selected = false; });
+        saveDiverStorage(diverList);
+        renderDiverListBox();
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function renderDiverListBox() {
+        const container = document.getElementById('manageDiverList');
+        const countLabel = document.getElementById('noDiverList');
+        const diverList = sortDiverBySN(getSavedDiver());
+
+        container.innerHTML = '';
+
+        const selectedCount = diverList.filter(c => c.selected).length;
+        if (countLabel) {
+          countLabel.textContent = diverList.length
+            ? `Diver List (${selectedCount}/${diverList.length} selected)`
+            : `Diver List`;
+        }
+
+        if (!diverList.length) {
+          const empty = document.createElement('span');
+          empty.id = 'emptyDiverLabel';
+          empty.className = 'text-xs italic font-mono tracking-wider text-gray-500';
+          empty.textContent = 'Just add a diver buddy!';
+          container.appendChild(empty);
+          return;
+        }
+
+        container.classList.add('space-y-1.5');
+
+        diverList.forEach(diver => {
+          const row = document.createElement('div');
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', String(diver.selected));
+          row.className = `flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs border transition ${
+            diver.selected
+              ? 'bg-navy-800 border border-navy-accent/40 text-white'
+              : 'bg-navy-900/60 border-navy-700/60 text-slate-400'
+          }`;
+
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 flex-1 cursor-pointer select-none min-w-0';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = diver.selected;
+          checkbox.className = 'accent-[#48cae4] rounded cursor-pointer flex-shrink-0';
+          checkbox.addEventListener('change', () => {
+            const list = getSavedDiver();
+            const target = list.find(c => c.name === diver.name);
+            if (target) target.selected = checkbox.checked;
+            saveDiverStorage(list);
+            renderDiverListBox();
+            updateLivePreview();
+            updateArrivalLivePreview();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'truncate';
+          textSpan.textContent = diver.name;
+
+          label.append(checkbox, textSpan);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 flex-shrink-0';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.textContent = 'Edit';
+          editBtn.className = 'bg-slate-800 hover:bg-slate-700 text-navy-accent border border-navy-accent/20 px-2 py-1 rounded text-[11px] font-semibold transition';
+          editBtn.addEventListener('click', () => startEditDiver(diver.name));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'Delete';
+          delBtn.className = 'bg-slate-800 hover:bg-slate-700 text-red-400 border border-navy-accent/20 px-2 py-1 rounded text-[11px] transition';
+          delBtn.addEventListener('click', () => deleteDiver(diver.name));
+
+          actions.append(editBtn, delBtn);
+          row.append(label, actions);
+          container.appendChild(row);
+        });
+      }
+
+      function sortDiverBySN(list) {
+        return [...list].sort((a, b) => {
+          const matchA = a.name.match(/\d+/);
+          const matchB = b.name.match(/\d+/);
+          const snA = matchA ? parseInt(matchA[0], 10) : Infinity;
+          const snB = matchB ? parseInt(matchB[0], 10) : Infinity;
+
+          if (snA !== snB) return snA - snB;
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      function getSelectedDiverLines() {
+        const selected = sortDiverBySN(getSavedDiver()).filter(c => c.selected);
+        if (!selected.length) return '';
+        return '\n\nDIVER LIST\n' + selected.map((c, i) => `${c.name}`).join('\n');
+      }
+
+      //Update Live
+      function updateLivePreview() {
+        const select = document.getElementById('unitSelect');
+        const locationInput = document.getElementById('locInput');
+        const depInput =  document.getElementById('depSelect');
+        const destInput = document.getElementById('destSelect');
+        const previewBox = document.getElementById('livePreviewBox');
+
+        if (!previewBox || !select) return;
+
+        const lines = [];
+        if (select.value) lines.push(`${select.value}`);
+
+        const location = locationInput ? location.value.trim() : '';
+        const dep = depInput ? depInput.value.trim() : '';
+        const dest = destInput ? destInput.value.trim() : '';
+
+        if (location) lines.push(`${location}`);
+        if (dep && dest) {
+          lines.push(`dep from ${dep} to ${dest}`);
+        }
+ 
+        const time = document.getElementById('timeInput').value.trim();
+        if (time) {
+          lines.push(`@${time}`);
+        }
+
+        previewBox.textContent = lines.join(' ') + getSelectedCrewLines() + getSelectedDiverLines();
+      }
+
+      async function copyLivePreview() {
+        const previewBox = document.getElementById('livePreviewBox');
+        const btn = document.getElementById('copyPreviewBtn');
+
+        if (!previewBox || !previewBox.textContent) return;
+
+        const text = previewBox.textContent;
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            } else {
+             const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';              
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+
+          if (btn) {
+            const original = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+            btn.textContent = original;
+            }, 1500);
+          }
+        } catch (err) {
+            console.error('Copy Failed:', err);
+        }
+      }
+
+      // Arrival Preview Box
+      function updateArrivalLivePreview() {
+        const select = document.getElementById('unitSelect');
+        const locationInput = document.getElementById('locInput');
+        const destInput = document.getElementById('destSelect');
+        const previewBox = document.getElementById('liveArrivalPreviewBox');
+
+        if (!previewBox || !select) return;
+
+        const lines = [];
+        if (select.value) lines.push(`${select.value}`);
+
+        lines.push(`arv to`);
+
+        const dest = destInput ? destInput.value.trim() : '';
+
+        if (destInput) {
+          lines.push(`${dest}`);
+        }
+
+        const time = document.getElementById('timeInput').value.trim();
+        if (time) {
+          lines.push(`@${time}`);
+        }
+
+        previewBox.textContent = lines.join(' ');
+      }
+
+      async function copyArrivalLivePreview() {
+        const arrivalPreviewBox = document.getElementById('liveArrivalPreviewBox');
+        const ArrivalBtn = document.getElementById('copyArrivalPreviewBtn');
+
+        if (!arrivalPreviewBox || !arrivalPreviewBox.textContent) return;
+
+        const text = arrivalPreviewBox.textContent;
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            } else {
+             const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';              
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+
+          if (ArrivalBtn) {
+            const original = ArrivalBtn.textContent;
+            ArrivalBtn.textContent = 'Copied!';
+            setTimeout(() => {
+            ArrivalBtn.textContent = original;
+            }, 1500);
+          }
+        } catch (err) {
+            console.error('Copy Failed:', err);
+        }
+      }
+
+      // Share To Viber
+      function shareToViber() {
+        const text = document.getElementById('liveArrivalPreviewBox').innerText;
+        
+        if (navigator.share) {
+          navigator.share({
+            text: text
+          }).catch((error) => console.log('Share cancelled or failed:', error));
+        } else {
+          const encodedText = encodeURIComponent(text);
+          window.location.href = `viber://forward?text=${encodedText}`;
+        }
+      }
+      
+    </script>
+
+    <footer class="pt-2 text-center">
+      <div class="text-xs font-mono border-t border-navy-700 p-2 text-slate-400">
+        <p>&copy; 2026 CG HC &bull; All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HC Portal — Report Log</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                900:'#0b1329',
+                800: '#1c2541',
+                700: '#3a506b',
+                accent: '#48cae4'
+              }
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  
+  <body class="bg-navy-900 text-slate-100 min-h-screen p-4 font-sans text-sm pb-4">
+    
+    <div class="w-full mx-auto space-y-4">
+      
+      <!-- header -->
+      <header class="flex item-center justify-between py-2 px-3 border-b border-navy-700">
+        <!-- Title image left -->
+        <img src="cg2.png" alt="Left Logo" class="w-10 h-10 object-contain rounded-lg">
+        
+        <!-- Title text -->
+        <div class="text-center">
+          <h1 class="text-lg font-bold uppercase tracking-wider text-navy-accent">HC Incident Repoter</h1>
+          <p class="text-xs text-slate-400">Mobile Tactical Incident Log</p>
+        </div>
+        
+        <!-- Go Back -->
+        <div>
+          <a href="index.html" class="inline-block">
+            <div class="w-10 h-10 rounded-full border border-navy-accent/80 pl-1 hover:bg-navy-700 flex item-center justify-center hover transition">
+              <span class="text-2xl font-bold text-navy-accent">&larrb;</span>
+            </div>
+          </a>
+        </div>
+      </header>
+      
+      <!-- General Info -->
+      <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-navy-accent border-b border-navy-700 pb-1">1. Incident Info</h2>
+        
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Incident Type</label>
+          <select id="incidentType" onchange="handleIncidentTypeChange()" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2.5 text-white text-xs">
+            <option value="accident">Vessel Collision / Accident</option>
+            <option value="grounded">Grounded / Anchor Stuck / Vessel Distress</option>
+            <option value="medevac">Medical Evacuation</option>
+            <option value="sar">Search & Rescue / Diver</option>
+            <option value="other">Other Incident</option>
+          </select>
+        </div>
+        
+        <div>
+          <div>
+            <!-- GPS Location -->
+            <label class="block text-xs font-medium text-slate-300 mb-1">GPS Location</label>
+            <input type="text" id="gps" placeholder="Lat/Long or Lamdmark" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs mb-2">
+            
+            <button type="button" onclick="openFishingApp(event)" class="w-full bg-navy-accent/20 text-navy-accent border border-navy-accent/20 py-2 rounded-lg text-xs font-bold text-center">
+              Open Fishing Points
+            </button>
+          </div>
+          
+          <!--
+          //REMOVED
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Sea / Weather</label>
+            <input type="text" id="weather" placeholder="e.g. Rough Wind 15kts" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-xs text-white">
+          </div>
+          -->
+          
+        </div>
+      </section>
+      
+      <!-- Vessels Info (bleh) -->
+      <section id="vesselsWrapper" class="space-y-4">
+        <div id="addBtnWrapper" class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Involved Vessels</h2>
+          <button type="button" onclick="addVesselCard()" class="bg-navy-accent/20 text-navy-accent border border-navy-accent/30 text-xs font-bold px-3 py-1.5 rounded-lg flex item-center gat-1">
+            + Add Vessel
+          </button>
+        </div>
+        
+        <div id="vesselsList" class="space-y-4"></div>
+      </section>
+      
+      <!-- Imp & Ops Notes -->
+      <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-navy-accent border-b border-navy-700 pb-1">3. Important Notes & Remarks</h2>
+        <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Actions Taken & Remarks</label>
+        <textarea id="importantNotes" rows="4" placeholder="Record key chronological events, assets deployed, injuries, or critical operational observations..." class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs"></textarea>
+        </div>
+      </section>
+      
+      <!-- Action -->
+      <div class="pt-2">
+        <button type="button" onclick="generateReport()" class="w-full bg-navy-accent text-navy-900 font-bold py-3 rounded-xl uppercase tracking-wider text-xs shadow-md">
+          Generate Report!
+        </button>
+      </div>
+      
+      <!-- outPut Area -->
+      <div id="outputContainer" class="hidden bg-slate-950 p-4 rounded-xl border border-navy-700 space-y-4 mt-6">
+        <div class="flex justify-between item-center border-b border-slate-700 pb-2">
+          <h2 class="text-xs font-bold text-navy-accent uppercase">Generated Log Report!</h2>
+          <button onclick="copyToClipboard()" class="text-xs text-slate-400 underline">Copy Text</button>
+        </div>
+        
+        <div id="formattedNote" class="text-xs font-mono whitespace-pre-wrap leading-relaxed text-slate-200">
+        </div>
+        <div class="p-2 text-center border-t border-slate-700">
+          <button onclick="shareToViber()" class="text-xs font-bold text-navy-accent uppercase pt-2">Share To Viber!</button>
+        </div>
+      </div>
+    
+    <!-- Function Containter -->
+    <script>
+      let vesselCount = 0;
+      
+      document.addEventListener('DOMContentLoaded', () => {
+        addVesselCard();
+      });
+      
+      function handleIncidentTypeChange() {
+        const type = document.getElementById('incidentType').value;
+        const container = document.getElementById('vesselsList');
+        const addBtnWrapper = document.getElementById('addBtnWrapper');
+        container.innerHTML = '';
+        
+        if (type === 'medevac') {
+        //  if (addBtnWrapper) addBtnWrapper.classList.add('hidden');
+          addMedevacCard();
+        } else if ( type === 'sar') {
+        //  if (addBtnWrapper) addBtnWrapper.classList.add('hidden');
+          addSarCard();
+        } else {
+         // if (addBtnWrapper) addBtnWrapper.classList.remove('hidden');
+          addVesselCard();
+        }
+      }
+    
+      //Vessel Add Card Info
+      function addVesselCard() {
+        vesselCount++;
+        const id = vesselCount;
+        
+        const cardHtml = `
+          <div id="vesselCard_${id}" class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 relative shadow-lg">
+            <div class="flex justify-between items-center border-b border-navy-700 pb-2">
+              <input type="text" id="vesselTitle_${id}" value="Vessel ${id} details" class="bg-transparent font-bold text-navy-accent text-xs focus:outline-none w-3/4 border-b border-dashed border-navy-700">
+              ${id > 1 ? `<button type="button" onclick="removeVesselCard(${id})" class="text-red-400 text-xs font-bold">Remove</button>` : ''}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Vessel Reg ID</label>
+                <input type="text" id="vesselName_${id}" placeholder="Name / ID" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Vessel Type / Color</label>
+                <input type="text" id="vesselType_${id}" placeholder="e.g. Speedboat / White" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Departure Port / Time</label>
+                <input type="text" id="vesselDep_${id}" placeholder="Origin / Time" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Destination</label>
+                <input type="text" id="vesselDest_${id}" placeholder="Destination" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Captain</label>
+                <input type="text" id="capName_${id}" placeholder="Captain / Driver name" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Vessel Owner</label>
+                <input type="text" id="ownerName_${id}" placeholder="Vessel Owner Name" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Captain Phone No.</label>
+                <input type="text" id="capPhone_${id}" placeholder="Phone Number" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Vessels Owner Contact</label>
+                <input type="text" id="ownerPhone_${id}" placeholder="Phone Number" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Total No. Of Peoples</label>
+                <input type="text" id="totalCount_${id}" placeholder="Total Head Count" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Total No. of Casualties</label>
+                <input type="text" id="totalCas_${id}" placeholder="Total No. Of Casualties" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Total Men</label>
+                <input type="text" id="totalMen_${id}" placeholder="Total Head of Men" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-xs text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase">Total Women</label>
+                <input typy="text" id="totalWomen_${id}" placeholder="Total Head of Women" class="w-full p-2 bg-navy-900 border border-navy-700 rounded-lg text-xs text-white">
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Incident Specifics ( Haadhisaa Hingi Goiy )</label>
+              <textarea id="vesselDamage_${id}" rows="2" placeholder="Describe damage, grounding status, or anchor snag..." class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs"></textarea>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById('vesselsList').insertAdjacentHTML('beforeend', cardHtml);
+      }
+      
+      //Vessel Remove Card!
+      function removeVesselCard(id) {
+        const card = document.getElementById(`vesselCard_${id}`);
+        if (card) {
+          card.remove();
+        }
+      }
+      
+      // Medevac Card Generator
+      function addMedevacCard() {
+        const cardHtml = `
+        <div id="medevacCard_1" class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 relative shadow-lg">
+          <div class="flex justify-between items-center border-b border-navy-700 pb-2">
+          <h2 class="font-bold text-navy-accent text-xs uppercase">Medical Evacuation Details</h2>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Patient Name / ID</label>
+            <input type="text" id="medPatient" placeholder="Name or Unknown" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Condition / Status</label>
+            <input type="text" id="medCondition" placeholder="e.g. Critical / Stable" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Origin / Island / Vessel</label>
+            <input type="text" id="medOrigin" placeholder="Origin location" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Receiving Hospital</label>
+            <input type="text" id="medDest" placeholder="Hospital destination" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase">Medical Assistance & Actions</label>
+          <textarea id="medDetails" rows="2" placeholder="Describe medical handover or treatment..." class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs"></textarea>
+        </div>
+      </div>
+    `;
+    document.getElementById('vesselsList').insertAdjacentHTML('beforeend', cardHtml);
+  }
+
+  // SAR / Diver Card Generator
+  function addSarCard() {
+    const cardHtml = `
+      <div id="sarCard_1" class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 relative shadow-lg">
+        <div class="flex justify-between items-center border-b border-navy-700 pb-2">
+          <h2 class="font-bold text-navy-accent text-xs uppercase">Search & Rescue / Diver Details</h2>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Subject / Diver Name</label>
+            <input type="text" id="sarSubject" placeholder="Name or Missing Person" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Search Area / Sector</label>
+            <input type="text" id="sarSector" placeholder="e.g. Reef side / Sector 3" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Assisting Assets / Units</label>
+            <input type="text" id="sarUnits" placeholder="e.g. Coast Guard / Police" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase">Search Status</label>
+            <input type="text" id="sarStatus" placeholder="e.g. Ongoing / Rescued" class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase">Mission Action & Progress</label>
+          <textarea id="sarDetails" rows="2" placeholder="Describe search patterns or findings..." class="w-full bg-navy-900 border border-navy-700 rounded-lg p-2 text-white text-xs"></textarea>
+        </div>
+      </div>
+    `;
+    document.getElementById('vesselsList').insertAdjacentHTML('beforeend', cardHtml);
+  }
+      
+      //Generate Report!
+      function generateReport() {
+        const incidentTypeSel = document.getElementById('incidentType');
+        const incidentText = incidentTypeSel.options[incidentTypeSel.selectedIndex].text;
+        const incidentVal = incidentTypeSel.value;
+        const gps = document.getElementById('gps').value.trim();
+        
+      //  const weather = document.getElementById('weather').value ||.trim();
+      
+        const notes = document.getElementById('importantNotes').value.trim();
+        
+        
+        let reportText = `***********************\nINCIDENT INFORMATION!!\n***********************\n`;
+        reportText += `DATE/TIME: ${new Date().toLocaleString()}\n`;
+        reportText += `INCIDENT TYPE: ${incidentText}\n`;
+        if (gps) reportText += `LOCATIONS: ${gps}\n`;
+      //  reportText += `WEATHER: ${weather}\n\n`;
+        
+        const showVessels = !document.getElementById('vesselsWrapper').classList.contains('hidden');
+        
+        if (incidentVal === 'medevac') {
+          const patient = document.getElementById('medPatient')?.value.trim();
+          const condition = document.getElementById('medCondition')?.value.trim();
+          const origin = document.getElementById('medOrigin')?.value.trim();
+          const dest = document.getElementById('medDest')?.value.trim();
+          const details = document.getElementById('medDetails')?.value.trim();
+    
+          reportText += `-----------------------\nMEDICAL EVACUATION DETAILS\n-----------------------\n`;
+          if (patient) reportText += `PATIENT NAME: ${patient}\n`;
+          if (condition) reportText += `CONDITION/STATUS: ${condition}\n`;
+          if (origin) reportText += `ORIGIN: ${origin}\n`;
+          if (dest) reportText += `RECEIVING HOSPITAL: ${dest}\n`;
+          if (details) reportText += `MEDICAL DETAILS: ${details}\n\n`;
+        } else if (incidentVal === 'sar') {
+          const subject = document.getElementById('sarSubject')?.value.trim();
+          const sector = document.getElementById('sarSector')?.value.trim();
+          const units = document.getElementById('sarUnits')?.value.trim();
+          const status = document.getElementById('sarStatus')?.value.trim();
+          const details = document.getElementById('sarDetails')?.value.trim();
+
+          reportText += `-----------------------\nSEARCH & RESCUE DETAILS\n-----------------------\n`;
+          if (subject) reportText += `SUBJECT/DIVER: ${subject}\n`;
+          if (sector) reportText += `SEARCH SECTOR: ${sector}\n`;
+          if (units) reportText += `ASSISTING UNITS: ${units}\n`;
+          if (status) reportText += `STATUS: ${status}\n`;
+          if (details) reportText += `MISSION DETAILS: ${details}\n\n`;
+        }
+        
+        if (showVessels) {
+          const vesselCards = document.querySelectorAll('[id^="vesselCard_"]');
+          if (vesselCards.length > 0) {
+            reportText += `-----------------------\nVESSEL DETAILS!\n-----------------------\n`;
+          
+            vesselCards.forEach(card => {
+              const id = card.id.split('_')[1];
+              const title = document.getElementById(`vesselTitle_${id}`).value;
+              const name = document.getElementById(`vesselName_${id}`).value.trim();
+              const type = document.getElementById(`vesselType_${id}`).value.trim();
+              const dep = document.getElementById(`vesselDep_${id}`).value.trim();
+              const dest = document.getElementById(`vesselDest_${id}`).value.trim();
+              const cname = document.getElementById(`capName_${id}`).value.trim();
+              const oname = document.getElementById(`ownerName_${id}`).value.trim();
+              const cphone = document.getElementById(`capPhone_${id}`).value.trim();
+              const ophone = document.getElementById(`ownerPhone_${id}`).value.trim();
+              const total = document.getElementById(`totalCount_${id}`).value.trim();
+              const men = document.getElementById(`totalMen_${id}`).value.trim();
+              const women = document.getElementById(`totalWomen_${id}`).value.trim();
+              const cas = document.getElementById(`totalCas_${id}`).value.trim();
+              const damage = document.getElementById(`vesselDamage_${id}`).value.trim();
+              
+              reportText += `[ ${title.toUpperCase()} ]\n`;
+              if (name) reportText += `REG ID: ${name}\n`;
+              if (type) reportText += `TYPE/COLOR: ${type}\n`;
+              if (dest) reportText += `ROUTE: ${dep} — ${dest}\n`;
+              if (cname) reportText += `CAPTAIN/DRIVER: ${cname}\n`;
+              if (cphone) reportText += `PHONE NO: ${cphone}\n`;
+              if (oname) reportText += `VESSEL OWNER: ${oname}\n`;
+              if (ophone) reportText += `PHONE NO: ${ophone}\n`;
+              if (total) reportText += `TOTAL no. of PEOPLES: ${total}\n`;
+              if (men) reportText += `MEN: ${men}\n`;
+              if (women) reportText += `WOMEN: ${women}\n`;
+              if (cas) reportText += `TOTAL no. of CASUALTIES: ${cas}\n`;
+              if (damage) reportText += `INCIDENT SPECIFIED ( Haadhisaa Hingi Goiy ):\n-> ${damage}`;
+            })
+          }
+        } 
+        
+        if (notes) reportText +=`-----------------------\nACTION TAKEN & REMARKS!\n-----------------------\n`;
+        reportText += `${notes}\n`;
+        reportText += `=======================`;
+        
+        document.getElementById('formattedNote').innerText = reportText.trim();
+        document.getElementById('outputContainer').classList.remove('hidden');
+        document.getElementById('outputContainer').scrollIntoView({ behavior: 'smooth' });
+      }
+      
+      // Copy & Paste
+      function copyToClipboard() {
+        const text = document.getElementById('formattedNote').innerText;
+        navigator.clipboard.writeText(text);
+        alert("Report log copied to clipboard!");
+      }
+      
+      // Share To Viber
+      function shareToViber() {
+        const text = document.getElementById('formattedNote').innerText;
+        
+        if (navigator.share) {
+          navigator.share({
+            text: text
+          }).catch((error) => console.log('Share cancelled or failed:', error));
+        } else {
+          const encodedText = encodeURIComponent(text);
+          window.location.href = `viber://forward?text=${encodedText}`;
+        }
+      }
+    
+      // Fishing Point
+      function openFishingApp(event) {
+        event.preventDefault ();
+        
+        var appUri = "fishingpoints://";
+        
+        var downloadUri = "https://google.com";
+        
+        window.location.href = appUri;
+        
+        setTimeout(function() {
+          if (!document.hidden) {
+            window.location.href = downloadUri;
+          }
+        }, 2500);
+      }
+    </script>
+
+    <footer>
+    <div class="text-center text-xs font-mono border-t border-navy-700 p-2 text-slate-400">
+      <p>&copy; 2026 CG HC &bull; All rights reserved.</p>
+    </div>
+  </footer>
+  </body>
+</html>

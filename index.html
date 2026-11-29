@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HC Operations Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#050a18] text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Main Container -->
+    <main class="max-w-md w-full mx-auto px-4 py-8 flex-1 flex flex-col justify-center">
+        <!-- Header & Emblem -->
+        <div class="text-center mb-8">
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-slate-900/80 border border-cyan-500/30 p-2 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+                <img src="cg2.png" alt="Portal Logo" class="w-full h-full object-contain rounded-full">
+            </div>
+            <h1 class="text-xl font-bold tracking-wider uppercase text-cyan-400">HC Operations Portal</h1>
+            <p class="text-xs text-gray-400 mt-1">Select a module to continue</p>
+        </div>
+
+        <!-- Navigation Cards -->
+        <div class="space-y-3">
+            <!-- Traveling / Dispatch Message -->
+            <a href="traveling-msg.html"
+                class="block bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/50 rounded-xl p-4 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Dispatch</span>
+                        <h2 class="text-base font-semibold text-white mt-0.5">Traveling & Movement Msg</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Vessel departure, destination, and personnel log</p>
+                    </div>
+                    <span class="text-cyan-400 text-lg font-bold pl-3">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Incident Logger -->
+            <a href="hc-incident-logger.html"
+                class="block bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-red-500/50 rounded-xl p-4 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Response</span>
+                        <h2 class="text-base font-semibold text-white mt-0.5">Field Incident Logger</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Log distress nature, GPS coordinates, and PDF reports</p>
+                    </div>
+                    <span class="text-red-400 text-lg font-bold pl-3">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Running Hours -->
+            <a href="running-hrs.html"
+                class="block bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 rounded-xl p-4 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Engineering</span>
+                        <h2 class="text-base font-semibold text-white mt-0.5">Running Hours</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Track engine and generator operational hours</p>
+                    </div>
+                    <span class="text-emerald-400 text-lg font-bold pl-3">&rarr;</span>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-xs py-4 font-mono text-center p-2 text-slate-400">
+        &copy; 2026 CG HC &bull; All rights reserved.
+    </footer>
+
+</body>
+</html>

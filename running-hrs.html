@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HC Portal — Running Hours</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: {
+                900:'#0b1329',
+                800: '#1c2541',
+                700: '#3a506b',
+                accent: '#48cae4'
+              }
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Image Scan -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  </head>
+  
+  <body class="bg-navy-900 text-navy-accent min-h-screen flex flex-col justify-between p-4">
+
+    <div class="w-full mx-auto space-y-4">
+        
+      <!-- header -->
+      <header class="flex items-center justify-between py-2 px-3 border-b border-navy-700">
+        <!-- Title image left -->
+        <img src="cg2.png" alt="Left Logo" class="w-10 h-10 object-contain rounded-lg">
+          
+        <!-- Title text -->
+        <div class="text-center">
+          <h1 class="text-lg font-bold uppercase tracking-wider text-navy-accent">Running Hours Generator</h1>
+          <p class="text-xs text-slate-400">Mobile Auto-msg generator</p>
+        </div>
+          
+        <!-- Go Back -->
+        <div>
+          <a href="index.html" class="inline-block">
+            <div class="w-10 h-10 rounded-full border border-navy-accent/80 hover:bg-navy-700 pl-1 flex item-center justify-center hover transition">
+              <span class="text-2xl font-bold text-navy-accent">&larrb;</span>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
+        <h2 class="text-xs font-semibold tracking-wider text-navy-accent border-b border-navy-700 pb-1">Running Hours</h2>
+
+        <div>
+          <!-- 137 -->
+          <div class="border bg-navy-900/50 p-2 border-navy-700 rounded-lg mb-3">
+            <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 137</label>
+            <label class="block text-xs font-bold text-red-400 mb-1 border bg-navy-900 border-navy-700 p-2 rounded-lg">Coming Soon...</label>
+          </div>
+
+          <!-- 112 -->
+          <div class="border bg-navy-900/50 p-2 border-navy-700 rounded-lg mb-3">
+            <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 112</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
+                <input type="text" 
+                  id="usedSec"
+                  inputmode="decimal"
+                  placeholder="Used..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-1.5 text-white"/>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Available</label>
+                <input 
+                  type="text" 
+                  inputmode="decimal" 
+                  oninput="handleDecimalInput(this)" 
+                  onkeydown="handleCalKeyDown(event, this)"
+                  onchange="calcAndMovedNext(this)"
+                  id="availSec" 
+                  placeholder="Write Used Here..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
+                <input
+                  type="text"
+                  id="portSec"
+                  inputmode="decimal"
+                  placeholder="Port..."
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-3 text-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
+                <input 
+                  type="text" 
+                  id="stbdSec" 
+                  inputmode="decimal"
+                  placeholder="starboard..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
+                />
+              </div>
+            </div>
+            <div>
+              <label id="status" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 bg-navy-900 hover:bg-navy-accent/20 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-slate-400 border-dashed">
+                  <span>Take / Select a Poto</span>
+                  <input type="file" id="photoInput" accept="image/*" class="hidden"/>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 113 -->
+          <div class="border bg-navy-900/50 p-2 border-navy-700 rounded-lg mb-3">
+            <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 112</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
+                <input type="text" 
+                  id="usedThr"
+                  inputmode="decimal"
+                  placeholder="Used..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-1.5 text-white"/>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Available</label>
+                <input 
+                  type="text" 
+                  inputmode="decimal" 
+                  oninput="handleDecimalInput(this)" 
+                  onkeydown="handleCalKeyDown(event, this)"
+                  onchange="calcAndMovedNext(this)"
+                  id="availSec" 
+                  placeholder="Write Used Here..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
+                <input
+                  type="text"
+                  id="portThr"
+                  inputmode="decimal"
+                  placeholder="Port..."
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-3 text-white"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
+                <input 
+                  type="text" 
+                  id="stbdThr" 
+                  inputmode="decimal"
+                  placeholder="starboard..." 
+                  class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
+                />
+              </div>
+            </div>
+            <div>
+              <label id="statusThr" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 bg-navy-900 hover:bg-navy-accent/20 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-slate-400 border-dashed">
+                  <span>Take / Select a Poto</span>
+                  <input type="file" id="photoInputThr" accept="image/*" class="hidden"/>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action -->
+      <div class="pt-2">
+        <button type="button" onclick="generateReport()" class="w-full bg-navy-accent hover:bg-navy-accent/60 text-navy-900 font-bold py-3 rounded-xl uppercase tracking-wider text-xs shadow-md">
+          Generate Running Hours!
+        </button>
+      </div>
+      
+      <!-- outPut Area -->
+      <div id="outputContainer" class="hidden bg-slate-950 p-4 rounded-xl border border-navy-700 space-y-4 mt-6">
+        <div class="flex justify-between item-center border-b border-slate-700 pb-2">
+          <h2 class="font-bold text-navy-accent uppercase">Generated!</h2>
+          <button onclick="copyToClipboard()" class="text-xs text-slate-400 hover:text-slate-100 underline">Copy Text</button>
+        </div>
+        
+        <div id="formattedNote" class="text-xs font-mono whitespace-pre-wrap leading-relaxed text-slate-200">
+        </div>
+        <div class="p-2 text-center border-t border-slate-700">
+          <button onclick="shareToViber()" class="text-xs font-bold text-navy-accent hover:text-navy-accent/50 uppercase pt-2">Share To Viber!</button>
+        </div>
+      </div>
+      </section>
+
+      <!-- Function Container -->
+      <script>
+        function mainCalc(num) {
+          const value = Number((num - 700).toFixed(2));
+          return String(value).replace('-', '');
+        }
+
+        function calcAndMovedNext(input = '') {
+          const raw = input.value.trim();
+          if (raw === '' || raw === '-' || raw === '.' || raw === '-.') return;
+
+          const num = Number(raw);
+          if (Number.isNaN(num)) return;
+
+          const result = mainCalc(num);
+          input.value = String(result);
+
+          const cleanResult = String(result).replace('-', '');
+          input.value = cleanResult;
+
+          setTimeout(() => {
+            delete input.String;
+          }, 100);
+        }
+
+        function handleDecimalInput(input) {
+          if (input === 'true') return;
+
+          const hasTrailingSpace = /\s$/.test(input.value);
+          let cleaned = input.value.replace(/[^0-9.-]/g, '');
+
+          const firstDot = cleaned.indexOf('.');
+          if (firstDot !== -1) {
+            cleaned =
+              cleaned.slice(0, firstDot +1) +
+              cleaned.slice(firstDot + 1).replace(/\./g, '');
+          }
+
+          if (input.value !== cleaned && !hasTrailingSpace) {
+            input.value = cleaned;
+          }
+
+          if (hasTrailingSpace) {
+            input.value = cleaned;
+            calcAndMovedNext(input);
+          }
+        }
+
+        function handleCalKeyDown(event, input) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            calcAndMovedNext(input);
+          }
+        }
+
+        // Image Scanner
+        function attachScanner({ inputId, usedId, portId, stbdId, statusId }) {
+          const fileInput = document.getElementById(inputId);
+          const usedEl = document.getElementById(usedId);
+          const portEl = document.getElementById(portId);
+          const stbdEl = document.getElementById(stbdId);
+          const statusEl = document.getElementById(statusId);
+          if (!fileInput) return;
+
+          fileInput.addEventListener('change', async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            setInputValueOrHide(usedEl, null);
+            setInputValueOrHide(portEl, null);
+            setInputValueOrHide(stbdEl, null);
+            if (statusEl) statusEl.textContent = 'Reading numbers from image...';
+
+            try {
+              const { data } = await Tesseract.recognize(file, 'eng');
+              console.log(`OCR RAW TEXT (${inputId}):`, data.text);
+
+              const usedVal = extractLabelNumber(data.text, 'used');
+              const portVal = extractLabelNumber(data.text, 'port');
+              const stbdVal = extractLabelNumber(data.text, 'stbd');
+
+              setInputValueOrHide(usedEl, usedVal);
+              setInputValueOrHide(portEl, portVal);
+              setInputValueOrHide(stbdEl, stbdVal);
+
+              const found = [usedVal, portVal, stbdVal].filter((v) => v !== null);
+              if (statusEl) {
+                statusEl.textContent = found.length
+                  ? 'Please, Double Check It - I might have made a mistake :)'
+                  : 'No number values found.';
+              }
+            } catch (err) {
+              setInputValueOrHide(usedEl, null);
+              setInputValueOrHide(portEl, null);
+              setInputValueOrHide(stbdEl, null);
+              if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+            } finally {
+              URL.revokeObjectURL(objectUrl);
+            }
+          });
+        }
+
+        attachScanner({ inputId: 'photoInput', usedId: 'usedSec', portId: 'portSec', stbdId: 'stbdSec', statusId: 'status' });
+        attachScanner({ inputId: 'photoInputThr', usedId: 'usedThr', portId: 'portThr', stbdId: 'stbdThr', statusId: 'statusThr' });
+
+        function extractLabelNumber(text, label) {
+          const upper = label.toUpperCase();
+
+          const labelPattern =
+            upper === 'TBD' || upper === 'STBD'
+              ? '(?:S?TBD|TB|STB)'
+              : upper === 'USED'
+              ? '(?:USED|U[S5]E[D0O]|US[E3]D|RESE(?:T)?)'
+              : label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+          const afterRegex = new RegExp(
+            `(?:^|[^A-Za-z0-9])${labelPattern}(?:[^A-Za-z0-9]|\\s){0,25}(-?\\d[\\d,]*\\.?\\d*)`,
+            'im'
+          );
+
+          const beforeRegex = new RegExp(
+            `(-?\\d[\\d,]*\\.?\\d*)(?:[^A-Za-z0-9]|\\s){0,25}${labelPattern}(?:$|[^A-Za-z0-9])`,
+            'im'
+          );
+
+          const match = text.match(afterRegex) || text.match(beforeRegex);
+          if (!match) return null;
+
+          const cleaned = match[1].replace(/,/g, '').trim().replace(/\s+/g, '.');
+          const value = Number(cleaned);
+          return Number.isNaN(value) ? null : value;
+        }
+        function setInputValueOrHide(inputEl, value) {
+          if (!inputEl) return;
+
+          if (value === null) {
+            inputEl.value = '';
+            inputEl.style.display = '';
+          } else {
+            inputEl.style.display = 'block';
+            inputEl.value = String(value);
+          }
+        }
+
+        const photoInput = document.getElementById('photoInput');
+        const usedSec = document.getElementById('usedSec');
+        const portSec = document.getElementById('portSec');
+        const stbdSec = document.getElementById('stbdSec');
+        const statusEl = document.getElementById('status');
+
+        photoInput.addEventListener('change', async (event) => {
+          const file = event.target.files?.[0]
+          if (!file) return;
+
+          const objectUrl = URL.createObjectURL(file);
+          setInputValueOrHide(usedSec, null);
+          setInputValueOrHide(portSec, null);
+          setInputValueOrHide(stbdSec, null);
+          statusEl.textContent = 'Reading numbers from image...';
+
+          try {
+            const { data } = await Tesseract.recognize(file, 'eng');
+
+            console.log('OCR RAW TEXT:', data.text);
+
+            const usedVal = 
+              extractLabelNumber(data.text, 'used') ??
+              extractLabelNumber(data.text, 'u[s5]e[d0o]') ??
+              extractLabelNumber(data.text, 'us[e3]d');
+
+            const portVal = extractLabelNumber(data.text, 'port');
+            const stbdVal = extractLabelNumber(data.text, 'stbd');
+          
+            setInputValueOrHide(usedSec, usedVal);
+            setInputValueOrHide(portSec, portVal);
+            setInputValueOrHide(stbdSec, stbdVal);
+
+            const found = [];
+            if (usedVal !== null) found.push(`${usedVal}`);
+            if (portVal !== null) found.push(`${portVal}`);
+            if (stbdVal !== null) found.push(`${stbdVal}`);
+
+            statusEl.textContent = found.length
+              ? 'Please, Double Check It - I might have made a mistake :)'
+              : 'No number values found.';
+          } catch (err) {
+            setInputValueOrHide(usedSec, null);
+            setInputValueOrHide(portSec, null);
+            setInputValueOrHide(stbdSec, null);
+            statusEl.textContent = `Error: ${err.message}`;
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        });
+
+        // Generate Container
+        function generateReport() {
+          const usedSec = document.getElementById('usedSec').value.trim();
+          const availSec = document.getElementById('availSec').value.trim();
+          const portSec = document.getElementById('portSec').value.trim();
+          const stbdSec = document.getElementById('stbdSec').value.trim();
+
+          const usedThr = document.getElementById('usedSec').value.trim();
+          const availThr = document.getElementById('availSec').value.trim();
+          const portThr = document.getElementById('portSec').value.trim();
+          const stbdThr = document.getElementById('stbdSec').value.trim();
+
+          let reportText = `FUEL ⛽ STATUS & RUNNING HRS\n`;
+          reportText += `${new Date().toLocaleDateString()}\n`;
+          reportText += `***********************\n\n`;
+
+          reportText += `HC 110\n`;
+          reportText += `USED: 28.3L\n`;
+          reportText += `AVAILABLE: 671.7L\n`;
+          reportText += `PORT: 4895.5\n`;
+          reportText += `STARBOARD: 3374.7\n\n`;
+          
+          reportText += `HC 112\n`;
+          reportText += `USED: ${usedSec}\n`;
+          reportText += `AVAILABLE: ${availSec}\n`;
+          reportText += `PORT: ${portSec}\n`;
+          reportText += `STARBOARD: ${stbdSec}\n\n`;
+
+          reportText += `HC 113\n`;
+          reportText += `USED: ${usedThr}\n`;
+          reportText += `AVAILALE: ${availThr}\n`;
+          reportText += `PORT: ${portThr}\n`;
+          reportText += `STARBOARD: ${stbdThr}\n`;
+
+          document.getElementById('formattedNote').innerText = reportText.trim();
+          document.getElementById('outputContainer').classList.remove('hidden');
+          document.getElementById('outputContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Copy & Paste
+        function copyToClipboard() {
+          const text = document.getElementById('formattedNote').innerText;
+          navigator.clipboard.writeText(text);
+          alert("Report log copied to clipboard!");
+        }
+        
+        // Share To Viber
+        function shareToViber() {
+          const text = document.getElementById('formattedNote').innerText;
+          
+          if (navigator.share) {
+            navigator.share({
+              text: text
+            }).catch((error) => console.log('Share cancelled or failed:', error));
+          } else {
+            const encodedText = encodeURIComponent(text);
+            window.location.href = `viber://forward?text=${encodedText}`;
+          }
+        }
+
+      </script>
+
+    <footer class="pt-2 text-center">
+      <div class="text-xs font-mono border-t border-navy-700 p-2 text-slate-400">
+        <p>&copy; 2026 CG HC &bull; All rights reserved.</p>
+      </div>
+    </footer>
+  </body>
+</html>
