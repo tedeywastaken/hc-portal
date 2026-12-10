@@ -138,10 +138,23 @@
        </div>
 
        <!-- Crew List -->
-        <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Crew Detailes</h2>
-        <div>
-        <label id="crewInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Crews</label>
+      <div class="flex justify-between border-b border-navy-700 tracking-wider">
+        <h2 class="block text-xs font-semibold text-navy-accent pb-1">Crew Detailes</h2>
+        <button type="button" id="crewHide" onclick="crewHideBtn()" style="display: none;" class="text-xs text-slate-400 underline hover:text-slate-100 font-medium">Hide List</button>
+        <button type="button" id="crewShow" onclick="crewShowBtn()" class="text-xs text-slate-400 underline hover:text-slate-100 font-medium">Show List</button>
+      </div>
 
+      <!--Shift Selecton-->
+      <div class="flex gap-4">
+        <h2 class="w-full block text-xs font-medium text-slate-300">Select Shift</h2>
+        <button type="button" onclick="saveCurrentToShift()" class="text-xs font-medium underline text-green-400 hover:text-green-400/50">Add</button>
+        <button type="button" onclick="clearCrewSelection()" class="text-xs font-medium underline hover:text-red-400/40 text-red-400">clear</button>
+      </div>
+      <div id="shiftButtons" class="flex flex-wrap gap-1.5"></div>
+
+      <div id="crewContainer" style="display: none;">
+        <label id="crewInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Crews</label>
+ 
         <div class="flex gap-2 mb-2 pb-1.5">
           <input type="hidden" id="editCrewOldName" value="">
           <input type="text" id="newCrewInput" placeholder="Add Crew (e.g. SN Rank Name - Phone no)..." class="flex-1 bg-navy-900 hover:bg-navy-900/50 border border-navy-700 rounded-lg p-2 text-xs text-white">
@@ -154,7 +167,7 @@
         </div>
         <div class="flex justify-between items-center p-1.5">
           <label id="noCrewList" class="text-xs font-medium text-red-400">Crew List</label>
-          <button type="button" onclick="clearAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
+          <button type="button" id="unselectCrew" onclick="clearAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
         </div>
         <div id="manageCrewList" role="listBox" aria-multiselectable="true" class="bg-navy-900 border border-navy-700 rounded-lg p-2">
           <span id="noCrewLabel" class="text-xs italic font-mono tracking-wider text-gray-500">Just add a crew buddy!</span>
@@ -162,8 +175,12 @@
       </div>
 
       <!-- Diver List -->
-      <h2 class="block text-xs font-semibold border-b border-navy-700 tracking-wider text-navy-accent pb-1">Diver Detailes</h2>
-      <div>
+      <div class="flex justify-between border-b border-navy-700 tracking-wider">
+        <h2 class="block text-xs font-semibold text-navy-accent pb-1">Diver Detailes</h2>
+        <button type="button" id="diverHide" onclick="diverHideBtn()" style="display: none;" class="text-xs text-slate-400 underline hover:text-slate-100 font-medium">Hide List</button>
+        <button type="button" id="diverShow" onclick="diverShowBtn()" class="text-xs text-slate-400 underline hover:text-slate-100 font-medium">Show List</button>
+      </div>
+      <div id="diverContainer" style="display: none;">
         <label id="diverInputLabel" class="text-xs font-medium text-slate-300 mb-1">Select Diver</label>
 
         <div class="flex gap-2 mb-2 pb-1.5">
@@ -177,11 +194,11 @@
           </button>
         </div>
         <div class="flex justify-between items-center p-1.5">
-          <label id="noDiverList" class="text-xs font-medium text-red-400">Crew List</label>
-          <button type="button" onclick="unselectAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
+          <label id="noDiverList" class="text-xs font-medium text-red-400">Diver List</label>
+          <button type="button" id="unselectDiver" onclick="unselectAllBtn()" class="text-slate-400 text-xs font-semibold underline hover:text-slate-100">Unselect All</button>
         </div>
         <div id="manageDiverList" role="listBox" aria-multiselectable="true" class="bg-navy-900 border border-navy-700 rounded-lg p-2">
-          <span id="noDiverLabel" class="text-xs italic font-mono tracking-wider text-gray-500">Just add a crew buddy!</span>
+          <span id="noDiverLabel" class="text-xs italic font-mono tracking-wider text-gray-500">Just add a diver buddy!</span>
         </div>
       </div>
     </section>
@@ -208,7 +225,10 @@
      <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
       <div>
         <div class="block flex justify-between p-1 mb-2">
-          <span class="text-xs font-semibold tracking-wide text-navy-accent">Arrival Live Preview</span>
+          <label class="text-xs font-semibold tracking-wide text-navy-accent">
+            <span>Arrival Live Preview</span>
+            <button type="button" id="arrivedTime" onclick="arrivedTimeSet()" class="cursor-pointer"></button>
+          </label>
           <button type="button" id="copyArrivalPreviewBtn" onclick="copyArrivalLivePreview()" class="font-mono text-xs tracking-wider font-semibold text-slate-400 underline hover:text-slate-100 transition">
             Copy
           </button>
@@ -313,6 +333,16 @@
       }
 
       function currentTime() {
+        const timeInput = document.getElementById('timeInput');
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        timeInput.value = `${hours}:${minutes}`;
+        updateLivePreview();
+        updateArrivalLivePreview();
+      }
+
+      function arrivedTimeSet() {
         const timeInput = document.getElementById('timeInput');
         const now = new Date();
         const hours = String(now.getHours()).padStart(2, '0');
@@ -711,6 +741,20 @@
         updateArrivalLivePreview();
       }
 
+      function crewShowBtn() {
+        document.getElementById('crewContainer').style.display = 'block';
+        document.getElementById('crewHide').style.display = 'inline-block';
+        document.getElementById('crewShow').style.display = 'none';
+        document.getElementById('crewContainer').focus();
+      }
+
+      function crewHideBtn() {
+        document.getElementById('crewContainer').style.display = 'none';
+        document.getElementById('crewHide').style.display = 'none';
+        document.getElementById('crewShow').style.display = 'inline-block';
+        document.getElementById('crewContainer').focus();
+      }
+
       function renderCrewListBox() {
         const container = document.getElementById('manageCrewList');
         const countLabel = document.getElementById('noCrewList');
@@ -898,6 +942,22 @@
         updateLivePreview();
         updateArrivalLivePreview();
       }
+
+      function diverShowBtn() {
+        document.getElementById('diverContainer').style.display = 'block';
+        document.getElementById('diverHide').style.display = 'inline-block';
+        document.getElementById('diverShow').style.display = 'none';
+        document.getElementById('diverContainer').focus();
+      }
+
+      function diverHideBtn() {
+        document.getElementById('diverContainer').style.display = 'none';
+        document.getElementById('diverHide').style.display = 'none';
+        document.getElementById('diverShow').style.display = 'inline-block';
+        document.getElementById('diverContainer').focus();
+      }
+
+
 
       function renderDiverListBox() {
         const container = document.getElementById('manageDiverList');
@@ -1161,186 +1221,345 @@
     
     <!--Data-Base for live updates-->
     <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import {
-    getDatabase,
-    ref,
-    set,
-    onValue
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        set,
+        onValue
+      } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDFAIECvEP9YxaB3usMa2r0WXRGKLFmyqM",
-    authDomain: "hc-ops-portal.firebaseapp.com",
-    databaseURL: "https://hc-ops-portal-default-rtdb.firebaseio.com",
-    projectId: "hc-ops-portal",
-    storageBucket: "hc-ops-portal.firebasestorage.app",
-    messagingSenderId: "1061155687328",
-    appId: "1:1061155687328:web:0f028c31902a525a4832c5"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-    const CREW_PIN = "4426"; // PIN
-  const PIN_SESSION_KEY = "hc_portal_unlocked";
-
-  function requirePin() {
-    if (sessionStorage.getItem(PIN_SESSION_KEY) === "true") return true;
-    const entered = prompt("Enter Crew PIN to modify shared lists:");
-    if (entered === CREW_PIN) {
-      sessionStorage.setItem(PIN_SESSION_KEY, "true");
-      return true;
-    }
-    if (entered !== null) alert("Incorrect PIN.");
-    return false;
-  }
-
-  [
-    "saveUnit",
-    "deleteSelectedUnit",
-    "saveLoc",
-    "deleteSelectedDep",
-    "deleteSelectedDest",
-    "saveCrew",
-    "deleteCrew",
-    "saveDiver",
-    "deleteDiver"
-  ].forEach((fn) => {
-    if (typeof window[fn] === "function") {
-      const orig = window[fn];
-      window[fn] = function (...args) {
-        if (!requirePin()) return;
-        return orig.apply(this, args);
+      const firebaseConfig = {
+        apiKey: "AIzaSyDFAIECvEP9YxaB3usMa2r0WXRGKLFmyqM",
+        authDomain: "hc-ops-portal.firebaseapp.com",
+        databaseURL: "https://hc-ops-portal-default-rtdb.firebaseio.com",
+        projectId: "hc-ops-portal",
+        storageBucket: "hc-ops-portal.firebasestorage.app",
+        messagingSenderId: "1061155687328",
+        appId: "1:1061155687328:web:0f028c31902a525a4832c5"
       };
-    }
-  });
 
-  let isApplyingRemote = false;
-  const rawSetItem = localStorage.setItem.bind(localStorage);
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
 
-  const CREW_KEY = typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person";
-  const DIVER_KEY = typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver";
-  const UNIT_KEY = typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units";
-  const LOC_KEY = typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs";
+      const CREW_PIN = "4426"; // PIN
+      const PIN_SESSION_KEY = "hc_portal_unlocked";
 
-  function readArray(key) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key));
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function namesOnly(list) {
-    if (!Array.isArray(list)) return [];
-    return list
-      .map((item) => (typeof item === "string" ? item.trim() : item?.name?.trim()))
-      .filter(Boolean);
-  }
-
-  function pushNames(path, list) {
-    if (isApplyingRemote) return;
-    set(ref(db, path), namesOnly(list)).catch((err) => console.error(path, err));
-  }
-
-  function pushArray(path, list) {
-    if (isApplyingRemote) return;
-    set(ref(db, path), Array.isArray(list) ? list : []).catch((err) => console.error(path, err));
-  }
-
-  function refreshUI() {
-    if (typeof updateLivePreview === "function") updateLivePreview();
-    if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
-  }
-
-  // Hook direct localStorage.setItem calls
-  localStorage.setItem = function (key, value) {
-    rawSetItem(key, value);
-    if (isApplyingRemote) return;
-
-    let parsed = [];
-    try {
-      const temp = JSON.parse(value);
-      if (Array.isArray(temp)) parsed = temp;
-    } catch {
-      parsed = [];
-    }
-
-    if (key === CREW_KEY) pushNames("portal/crew", parsed);
-    else if (key === DIVER_KEY) pushNames("portal/divers", parsed);
-    else if (key === UNIT_KEY) pushArray("portal/units", parsed);
-    else if (key === LOC_KEY) pushArray("portal/locations", parsed);
-  };
-
-  // Also hook helper functions if they exist
-  if (typeof saveCrewStorage === "function") {
-    const origCrew = saveCrewStorage;
-    window.saveCrewStorage = function (list) {
-      origCrew(list);
-      pushNames("portal/crew", list);
-    };
-  }
-
-  if (typeof saveDiverStorage === "function") {
-    const origDiver = saveDiverStorage;
-    window.saveDiverStorage = function (list) {
-      origDiver(list);
-      pushNames("portal/divers", list);
-    };
-  }
-
-  function listenPersonList(path, key, renderFnName) {
-    onValue(ref(db, path), (snap) => {
-      const cloudNames = namesOnly(snap.val());
-      const localItems = readArray(key);
-      const selectedMap = new Map(
-        localItems.map((item) => [String(item?.name || "").trim().toLowerCase(), Boolean(item?.selected)])
-      );
-
-      const merged = cloudNames.map((name) => ({
-        name,
-        selected: selectedMap.get(name.toLowerCase()) || false
-      }));
-
-      isApplyingRemote = true;
-      try {
-        rawSetItem(key, JSON.stringify(merged));
-        if (typeof window[renderFnName] === "function") {
-          window[renderFnName]();
+      function requirePin() {
+        if (sessionStorage.getItem(PIN_SESSION_KEY) === "true") return true;
+        const entered = prompt("Enter PIN to modify shared lists:");
+        if (entered === CREW_PIN) {
+          sessionStorage.setItem(PIN_SESSION_KEY, "true");
+          return true;
         }
-        refreshUI();
-      } finally {
-        isApplyingRemote = false;
+        if (entered !== null) alert("Incorrect PIN.");
+        return false;
       }
-    });
-  }
 
-  function listenSimpleList(path, key, renderFnName) {
-    onValue(ref(db, path), (snap) => {
-      const val = snap.val();
-      const list = Array.isArray(val) ? val : [];
+      //Shift
+      let shiftsData = {};
+      let activeShiftName = "";
+      window.masterData = window.masterData || { shifts: {} };
 
-      isApplyingRemote = true;
-      try {
-        rawSetItem(key, JSON.stringify(list));
-        if (typeof window[renderFnName] === "function") {
-          window[renderFnName]();
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/>/g, "&lt;")
+          .replace(/</g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeJs(str) {
+        return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      }
+
+      function renderShiftButtons() {
+        const container = document.getElementById("shiftButtons");
+        if (!container) return;
+
+        const names = Object.keys(shiftsData || {});
+        if (!names.length) {
+          container.innerHTML = `<span
+            class="text-xs text-slate-500 italic">
+              No shift saved yet - check crew below and tap "Add".
+          </span>`;
+          return;
         }
-        refreshUI();
-      } finally {
-        isApplyingRemote = false;
-      }
-    });
-  }
 
-  listenPersonList("portal/crew", CREW_KEY, "renderCrewListBox");
-  listenPersonList("portal/divers", DIVER_KEY, "renderDiverListBox");
-  listenSimpleList("portal/units", UNIT_KEY, "renderUnitsDropdown");
-  listenSimpleList("portal/locations", LOC_KEY, "renderLocationsDropdown");
+        container.innerHTML = names
+          .map((shiftName) => {
+            const count = Array.isArray(shiftsData[shiftName]) ? shiftsData[shiftName].length : 0;
+            const isActive = activeShiftName === shiftName;
+            return `
+              <button type="button"
+                onclick="applyShift('${escapeJs(shiftName)}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition border ${
+                  isActive
+                    ? "bg-cyan-500 border-cyan-400 text-slate-950 font-bold shadow"
+                    : "bg-slate-800 border-slate-700 text-slate-200 hover:bg-cyan-500 hover:bg-slate-700"
+                }"
+              >
+                <span>${escapeHtml(shiftName)} (${count})</span>
+                <span onclick="deleteShiftPreset('${escapeJs(shiftName)}', event)" class="ml-1 text-[11px] opacity-70 hover:opacity-100 hover:text-rose-400">x</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      if (typeof onValue === "function" && typeof ref === "function" && typeof db !== "undefined") {
+        onValue(ref(db, "portal/shifts"), (snap) => {
+          const val = snap.val();
+          shiftsData = val && typeof val === "object" ? val : {};
+          if (activeShiftName && !(activeShiftName in shiftsData)) {
+            activeShiftName = "";
+          }
+          renderShiftButtons();
+        });
+      }
+
+      window.saveCurrentToShift = async function () {
+        if (typeof requirePin === "function" && !requirePin()) return;
+
+        const people =  typeof getSavedCrew === "function"
+          ? getSavedCrew().filter((c) => c && c.selected && c.name).map((c) => c.name.trim())
+          : Array.from(selectedCrew || []);
+
+        if (!people.length) return alert("Check at least one crew member first.");
+
+        const currentShifts = shiftsData || window.masterData.shifts || {};
+        const defaultName = `Shift ${Object.keys(currentShifts).length + 1}`;
+        const shiftName = prompt("Shift name (e.g., Shift 1, Shift 2):", defaultName);
+        if (!shiftName || !shiftName.trim()) return;
+
+        const cleanName = shiftName.trim();
+        const updateShifts = { ...currentShifts, [cleanName]: people };
+
+        shiftsData = updateShifts;
+        window.masterData.shifts = updateShifts;
+        activeShiftName = cleanName;
+        renderShiftButtons();
+
+        if (typeof set === "function" && typeof ref === "function" && typeof db !== "undefined") {
+          set(ref(db, "portal/shifts"), updateShifts).catch(console.error);
+        }
+      };
+
+      window.applyShift = function (shiftName) {
+        const members = (shiftsData && shiftsData[shiftName]) || (window.masterData && window.masterData.shifts && window.masterData.shifts[shiftName]) || [];
+        const memberSet =  new Set(members);
+        activeShiftName = shiftName;
+
+        if (typeof getSavedCrew === "function" && typeof saveCrewStorage === "function") {
+          const updatedCrew = getSavedCrew().map((c) => ({
+            ...c,
+            selected: memberSet.has(c.name)
+          }));
+          saveCrewStorage(updatedCrew);
+        }
+
+        renderShiftButtons();
+        if (typeof renderCrewListBox === "function") renderCrewListBox();
+        if (typeof window.updateLivePreview === "function") window.updateLivePreview();
+        if (typeof window.updateArrivalLivePreview === "function") window.updateArrivalLivePreview();
+      };
+
+      window.deleteShiftPreset = function (shiftName, event) {
+        if (event) event.stopPropagation();
+
+        const confirmed = confirm(`Are you sure you want to delete "${shiftName}"?`);
+        if (!confirmed) return;
+
+        const nextShifts = { ...(shiftsData || {}) };
+        delete nextShifts[shiftName];
+
+        shiftsData = nextShifts;
+        window.masterData = window.masterData || {};
+        window.masterData.shifts = nextShifts;
+        if (activeShiftName === shiftName) activeShiftName = "";
+        renderShiftButtons();
+
+        if (typeof set === "function" && typeof ref === "function" && typeof db !== "undefined") {
+          set(ref(db, "portal/shifts"), nextShifts).catch(console.error);
+        }
+      };
+
+      window.clearCrewSelection = function () {
+        activeShiftName = "";
+
+        if (typeof selectedCrew !== "undefined" && selectedCrew) {
+          if (typeof selectedCrew.clear === "function") {
+            selectedCrew.clear();
+          } else if (Array.isArray(selectedCrew)) {
+            selectedCrew.length = 0;
+          }
+        }
+
+        if (typeof getSavedCrew === "function" && typeof saveCrewStorage === "function") {
+          const clearedCrew = getSavedCrew().map((c) => ({
+            ...c,
+            selected: false
+          }));
+          saveCrewStorage(clearedCrew);
+        }
+
+        if (typeof renderCrewListBox === "function") {
+          renderCrewListBox();
+        } else {
+          document.querySelectorAll('#crewListBox input[type="checkbox"], input[data-crew-checkbox]').forEach((cb) => {
+            cb.checked = false;
+          });
+        }
+
+        renderShiftButtons();
+        if (typeof window.updateLivePreview === "function") window.updateLivePreview();
+        if (typeof window.updateArrivalLivePreview === "function") window.updateArrivalLivePreview();
+      };
+      //Shift ending
+
+      [
+        "saveUnit",
+        "deleteSelectedUnit",
+        "saveLoc",
+        "deleteSelectedDep",
+        "deleteSelectedDest",
+        "saveCrew",
+        "deleteCrew",
+        "saveDiver",
+        "deleteDiver"
+      ].forEach((fn) => {
+        if (typeof window[fn] === "function") {
+          const orig = window[fn];
+          window[fn] = function (...args) {
+            if (!requirePin()) return;
+            return orig.apply(this, args);
+          };
+        }
+      });
+
+      let isApplyingRemote = false;
+      const rawSetItem = localStorage.setItem.bind(localStorage);
+
+      const CREW_KEY = typeof PERSON_STORAGE_KEY !== "undefined" ? PERSON_STORAGE_KEY : "hc-saved-person";
+      const DIVER_KEY = typeof DIVER_STORAGE_KEY !== "undefined" ? DIVER_STORAGE_KEY : "hc-saved-diver";
+      const UNIT_KEY = typeof UNIT_STORAGE_KEY !== "undefined" ? UNIT_STORAGE_KEY : "hc-saved-units";
+      const LOC_KEY = typeof LOC_STORAGE_KEY !== "undefined" ? LOC_STORAGE_KEY : "hc-saved-locs";
+
+      function readArray(key) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key));
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function namesOnly(list) {
+        if (!Array.isArray(list)) return [];
+        return list
+          .map((item) => (typeof item === "string" ? item.trim() : item?.name?.trim()))
+          .filter(Boolean);
+      }
+
+      function pushNames(path, list) {
+        if (isApplyingRemote) return;
+        set(ref(db, path), namesOnly(list)).catch((err) => console.error(path, err));
+      }
+
+      function pushArray(path, list) {
+        if (isApplyingRemote) return;
+        set(ref(db, path), Array.isArray(list) ? list : []).catch((err) => console.error(path, err));
+      }
+
+      function refreshUI() {
+        if (typeof updateLivePreview === "function") updateLivePreview();
+        if (typeof updateArrivalLivePreview === "function") updateArrivalLivePreview();
+      }
+
+      // Hook direct localStorage.setItem calls
+      localStorage.setItem = function (key, value) {
+        rawSetItem(key, value);
+        if (isApplyingRemote) return;
+
+        let parsed = [];
+        try {
+          const temp = JSON.parse(value);
+          if (Array.isArray(temp)) parsed = temp;
+        } catch {
+          parsed = [];
+        }
+
+        if (key === CREW_KEY) pushNames("portal/crew", parsed);
+        else if (key === DIVER_KEY) pushNames("portal/divers", parsed);
+        else if (key === UNIT_KEY) pushArray("portal/units", parsed);
+        else if (key === LOC_KEY) pushArray("portal/locations", parsed);
+      };
+
+      // Also hook helper functions if they exist
+      if (typeof saveCrewStorage === "function") {
+        const origCrew = saveCrewStorage;
+        window.saveCrewStorage = function (list) {
+          origCrew(list);
+          pushNames("portal/crew", list);
+        };
+      }
+
+      if (typeof saveDiverStorage === "function") {
+        const origDiver = saveDiverStorage;
+        window.saveDiverStorage = function (list) {
+          origDiver(list);
+          pushNames("portal/divers", list);
+        };
+      }
+
+      function listenPersonList(path, key, renderFnName) {
+        onValue(ref(db, path), (snap) => {
+          const cloudNames = namesOnly(snap.val());
+          const localItems = readArray(key);
+          const selectedMap = new Map(
+            localItems.map((item) => [String(item?.name || "").trim().toLowerCase(), Boolean(item?.selected)])
+          );
+
+          const merged = cloudNames.map((name) => ({
+            name,
+            selected: selectedMap.get(name.toLowerCase()) || false
+          }));
+
+          isApplyingRemote = true;
+          try {
+            rawSetItem(key, JSON.stringify(merged));
+            if (typeof window[renderFnName] === "function") {
+              window[renderFnName]();
+            }
+            refreshUI();
+          } finally {
+            isApplyingRemote = false;
+          }
+        });
+      }
+
+      function listenSimpleList(path, key, renderFnName) {
+        onValue(ref(db, path), (snap) => {
+          const val = snap.val();
+          const list = Array.isArray(val) ? val : [];
+
+          isApplyingRemote = true;
+          try {
+            rawSetItem(key, JSON.stringify(list));
+            if (typeof window[renderFnName] === "function") {
+              window[renderFnName]();
+            }
+            refreshUI();
+          } finally {
+            isApplyingRemote = false;
+          }
+        });
+      }
+
+      listenPersonList("portal/crew", CREW_KEY, "renderCrewListBox");
+      listenPersonList("portal/divers", DIVER_KEY, "renderDiverListBox");
+      listenSimpleList("portal/units", UNIT_KEY, "renderUnitsDropdown");
+      listenSimpleList("portal/locations", LOC_KEY, "renderLocationsDropdown");
     </script>
-    
-
   </body>
 </html>
