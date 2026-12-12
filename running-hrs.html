@@ -23,10 +23,6 @@
         }
       }
     </script>
-
-    <!-- Image Scan -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
   </head>
   
   <body class="bg-navy-900 text-navy-accent min-h-screen flex flex-col justify-between p-4">
@@ -54,6 +50,22 @@
         </div>
       </header>
 
+      <!--Gemini API Key input-->
+      <section>
+        <div class="flex justify-between items-center p-1.5 mb-1">
+          <label for="apiKeyInput" class="block text-xs text-slate-400">Paste key Here (saved locally)</label>
+          <span id="statusBadge" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">Ready</span>
+        </div>
+        <div>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="Paste your key here to get access..."
+            class="w-full p-2 text-xs bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+          />
+        </div>
+      </section>
+
       <section class="bg-navy-800 p-4 rounded-xl border border-navy-700 space-y-3 shadow-lg">
         <h2 class="text-xs font-semibold tracking-wider text-navy-accent border-b border-navy-700 pb-1">Running Hours</h2>
 
@@ -61,7 +73,7 @@
           <!-- 137 -->
           <div class="border bg-navy-900/50 p-2 border-navy-700 rounded-lg mb-3">
             <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 137</label>
-            <label class="block text-xs font-bold text-red-400 mb-1 border bg-navy-900 border-navy-700 p-2 rounded-lg">Coming Soon...</label>
+            <label class="block text-xs font-bold text-red-400 mb-1 border bg-navy-900 border-navy-700 p-2 rounded-lg">Ground!...</label>
           </div>
 
           <!-- 112 -->
@@ -69,10 +81,10 @@
             <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 112</label>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
+                <label for="usedSec" class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
                 <input type="text" 
                   id="usedSec"
-                  inputmode="decimal"
+                  step="0.1"
                   placeholder="Used..." 
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-1.5 text-white"/>
               </div>
@@ -90,17 +102,17 @@
                 />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
+                <label for="portSec" class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
                 <input
                   type="text"
                   id="portSec"
-                  inputmode="decimal"
+                  step="0.1"
                   placeholder="Port..."
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-3 text-white"
                 />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
+                <label for="stbdSec" class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
                 <input 
                   type="text" 
                   id="stbdSec" 
@@ -110,14 +122,31 @@
                 />
               </div>
             </div>
+            <!--Image Input-->
             <div>
-              <label id="status" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
+              <label for="imageInputSec" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
               <div class="flex items-center gap-2">
                 <label class="flex-1 bg-navy-900 hover:bg-navy-accent/20 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-slate-400 border-dashed">
-                  <span>Take / Select a Poto</span>
-                  <input type="file" id="photoInput" accept="image/*" class="hidden"/>
+                  <span>Take / Select a Photo</span>
+                  <input 
+                    type="file" 
+                    id="imageInputSec" 
+                    accept="image/*" 
+                    class="hidden"
+                  />
                 </label>
               </div>
+              <div id="previewWrapper" class="hidden space-y-2">
+                <img id="previewImg" alt="display preview" class="w-full max-h-56 object-contain rounded-lg border border-slate-800 bg-black" />
+                <button
+                  id="scanBtn"
+                  type="button"
+                  class="flex-1 bg-navy-accent/20 hover:bg-navy-accent/10 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-navy-accent/20"
+                >
+                  Extract Values
+                </button>
+              </div>
+              <p id="summaryLine" class="text-xs text-slate-400 p-1.5">No scan yet</p>
             </div>
           </div>
           
@@ -126,10 +155,10 @@
             <label class="block text-xs font-medium text-slate-300 mb-3 p-1 border-b border-navy-700">HC 113</label>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
+                <label for="usedThr" class="block text-[10px] text-slate-400 uppercase font-bold p-1 ">USED</label>
                 <input type="text" 
                   id="usedThr"
-                  inputmode="decimal"
+                  step="0.1"
                   placeholder="Used..." 
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-1.5 text-white"/>
               </div>
@@ -141,40 +170,57 @@
                   oninput="handleDecimalInput(this)" 
                   onkeydown="handleCalKeyDown(event, this)"
                   onchange="calcAndMovedNext(this)"
-                  id="availSec" 
+                  id="availThr" 
                   placeholder="Write Used Here..." 
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
                 />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
+                <label for="portThr" class="block text-[10px] text-slate-400 uppercase font-bold p-1">Port</label>
                 <input
                   type="text"
                   id="portThr"
-                  inputmode="decimal"
+                  step="0.1"
                   placeholder="Port..."
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 mb-3 text-white"
                 />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
+                <label for="stbdThr" class="block text-[10px] text-slate-400 uppercase font-bold p-1">Starbord</label>
                 <input 
                   type="text" 
                   id="stbdThr" 
-                  inputmode="decimal"
+                  step="0.1"
                   placeholder="starboard..." 
                   class="w-full bg-navy-900 border border-navy-700 rounded-lg text-xs p-2 text-white"
                 />
               </div>
             </div>
+            <!--Image 113-->
             <div>
-              <label id="statusThr" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
+              <label for="imageInputThr" class="block font-medium text-xs mb-1 pt-1">Choose a photo</label>
               <div class="flex items-center gap-2">
                 <label class="flex-1 bg-navy-900 hover:bg-navy-accent/20 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-slate-400 border-dashed">
                   <span>Take / Select a Poto</span>
-                  <input type="file" id="photoInputThr" accept="image/*" class="hidden"/>
+                  <input 
+                    type="file" 
+                    id="imageInputThr" 
+                    accept="image/*" 
+                    class="hidden"
+                  />
                 </label>
               </div>
+              <div id="previewWrappers" class="hidden space-y-2">
+                <img id="previewImgs" alt="display preview" class="w-full max-h-56 object-contain rounded-lg border border-slate-800 bg-black" />
+                <button
+                  id="scanThrBtn"
+                  type="button"
+                  class="flex-1 bg-navy-accent/20 hover:bg-navy-accent/10 w-full font-mono text-xs p-2 text-center mb-2 font-semibold rounded-lg border border-navy-accent/20"
+                >
+                  Extract Values
+                </button>
+              </div>
+              <p id="summaryLines" class="text-xs text-slate-400 p-1.5">No scan yet</p>
             </div>
           </div>
         </div>
@@ -203,12 +249,285 @@
 
       <!-- Function Container -->
       <script>
+        const DEFAULT_API_KEY = '';
+
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const imageInputSec = document.getElementById('imageInputSec');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const previewImg = document.getElementById('previewImg');
+        const scanBtn = document.getElementById('scanBtn');
+        const summaryLine = document.getElementById('summaryLine');
+        const statusBadge = document.getElementById('statusBadge');
+        const usedSec = document.getElementById('usedSec');
+        const availSec = document.getElementById('availSec');
+        const portSec = document.getElementById('portSec');
+        const stbdSec = document.getElementById('stbdSec');
+
+        const imageInputThr = document.getElementById('imageInputThr');
+        const previewWrappers = document.getElementById('previewWrappers');
+        const previewImgs =  document.getElementById('previewImgs');
+        const scanThrBtn = document.getElementById('scanThrBtn');
+        const usedThr = document.getElementById('usedThr');
+        const availThr = document.getElementById('availThr');
+        const portThr = document.getElementById('portThr');
+        const stbdThr = document.getElementById('stbdThr');
+        const summaryLines = document.getElementById('summaryLines');
+
+        let base64Image = '';
+        let mimeType = 'image/jpeg';
+
+        apiKeyInput.value = localStorage.getItem('gemini_api_key') || DEFAULT_API_KEY;
+        apiKeyInput.addEventListener('input', () => {
+          localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+        });
+
+        function setStatus(text, colorClass = 'bg-slate-800 text-slate-400') {
+          if (!statusBadge) return;
+          statusBadge.textContent = text;
+          statusBadge.className = `text-xs px-2.5 py-1 rounded-lg ${colorClass}`;
+        }
+
+        function setInputValue(el, val) {
+          if (val === null || val == undefined || val == '') return false;
+          const num = Number(String(val).replace(/[^0-9.-]/g, ''));
+          if (Number.isNaN(num)) return false;
+          el.value = num;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+
+        function extractTextFromInteraction(data) {
+          if (!data) return '';
+          if (typeof data.output_text === 'string' && data.output_text.trim()) {
+            return data.output_text;
+          }
+
+          const chunks = [];
+          const steps = Array.isArray(data.steps) ? data.steps : [];
+          for (const step of steps) {
+            if (step.type === 'model_output' && Array.isArray(step.content)) {
+              for (const c of step.content) {
+                if (typeof c.text === 'string') chunks.push(c.text);
+              }
+            }
+          }
+
+          const outputs = Array.isArray(data.outputs) ? data.outputs : [];
+          for (const item of outputs) {
+            if (typeof item.text === 'string') chunks.push(item.text);
+            if (Array.isArray(item.content)) {
+              for (const c of item.content) {
+                if (typeof c.text === 'string') chunks.push(c.text);
+              }
+            }
+          }
+
+          return chunks.join('\n');
+        }
+
+        usedSec.addEventListener('input', () => {
+          availSec.value = usedSec.value;
+          calcAndMovedNext(availSec);
+        });
+
+        imageInputSec.addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+
+          mimeType = file.type || 'image/jpeg';
+          const reader = new FileReader();
+          reader.onload = ev => {
+            previewImg.src = ev.target.result;
+            const parts = String(ev.target.result).split(',');
+            base64Image = parts[1] || '';
+            previewWrapper.classList.remove('hidden');
+            setStatus('Image loaded', 'bg-slate-800 text-slate-300');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        scanBtn.addEventListener('click', async () => {
+          const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY.trim();
+          if (!apiKey) {
+            setStatus('Enter API key first', 'bg-amber-900/60 text-amber-300');
+            return;
+          }
+          if (!base64Image) {
+            setStatus('Select an image first', 'bg-amber-900/60 text-amber-300');
+            return;
+          }
+
+          scanBtn.disable = true;
+          setStatus('Reading screen...', 'bg-blue-900/60 text-blue-300');
+          summaryLine.textContent = 'Scanning display...';
+
+          try {
+            const res = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/interactions',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': apiKey
+                },
+                body: JSON.stringify({
+                  model: 'gemini-3.5-flash-lite',
+                  input: [
+                    {
+                      type: 'text',
+                      text: 'Read this marine display and return ONLY valid JSON with numbers (no units): {"used": number, "total_port": number, "total_stbd": number}. Use Total Hours PORT and Total Hours STBD, NOT TRIP Hours.'
+                    },
+                    {
+                      type: 'image',
+                      data: base64Image,
+                      mime_type: mimeType
+                    }
+                  ]
+                })
+              }
+            );
+
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.error?.message || `HTTP ${res.status}`);
+            }
+
+            const rawText = extractTextFromInteraction(data);
+            const cleaned = rawText.replace(/```json|```/gi, '').trim();
+            const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+            const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+
+            const okUsed = setInputValue(usedSec, parsed.used ?? parsed.USED);
+            if (okUsed) {
+              availSec.value = usedSec.value;
+              calcAndMovedNext(availSec);
+            }
+            const okPort = setInputValue(portSec, parsed.total_port ?? parsed.total?.port ?? parsed.totalHoursPort);
+            const okStbd = setInputValue(stbdSec, parsed.total_stbd ?? parsed.total?.stbd ?? parsed.totalHoursStbd);
+
+            summaryLine.textContent =
+              `Read → USED: ${usedSec.value || '—'} L · PORT: ${portSec.value || '—'} hrs · STBD: ${stbdSec.value || '—'} hrs`;
+
+            const filled = [okUsed, okPort, okStbd].filter(Boolean).length;
+            if (filled === 3) {
+              setStatus('Extracted accurately', 'bg-emerald-900/60 text-emerald-300');
+            } else {
+              setStatus(`Filled ${filled}/3 fields`, 'bg-amber-900/60 text-amber-300');
+            }
+          } catch (err) {
+            console.error(err);
+            setStatus(err.message, 'bg-rose-900/60 text-rose-300');
+            summaryLine.textContent = `Error: ${err,message}`;
+          } finally {
+            scanBtn.disabled = false;
+          }
+        });
+
+        //hc113
+        usedThr.addEventListener('input', () => {
+          availThr.value = usedThr.value;
+          calcAndMovedNext(availThr);
+        });
+
+        imageInputThr.addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+
+          mimeType = file.type || 'image/jpeg';
+          const reader = new FileReader();
+          reader.onload = ev => {
+            previewImgs.src = ev.target.result;
+            const parts = String(ev.target.result).split(',');
+            base64Image = parts[1] || '';
+            previewWrappers.classList.remove('hidden');
+            setStatus('Image loaded', 'bg-slate-800 text-slate-300');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        scanThrBtn.addEventListener('click', async () => {
+          const apiKey = apiKeyInput.value.trim() || DEFAULT_API_KEY.trim();
+          if (!apiKey) {
+            setStatus('Enter API key first', 'bg-amber-900/60 text-amber-300');
+            return;
+          }
+
+          scanThrBtn.disable = true;
+          setStatus('Reading screen...', 'bg-blue-900/60 text-blue-300');
+          summaryLines.textContent = 'Scanning display...';
+
+          try {
+            const res = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/interactions',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': apiKey
+                },
+                body: JSON.stringify({
+                  model: 'gemini-3.5-flash-lite',
+                  input: [
+                    {
+                      type: 'text',
+                      text: 'Read this marine display and return ONLY valid JSON with numbers (no units): {"used": number, "total_port": number, "total_stbd": number}. Use Total Hours PORT and Total Hours STBD, NOT TRIP Hours.'
+                    },
+                    {
+                      type: 'image',
+                      data: base64Image,
+                      mime_type: mimeType
+                    }
+                  ]
+                })
+              }
+            );
+
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.error?.message || `HTTP ${res.status}`);
+            }
+
+            const rawText = extractTextFromInteraction(data);
+            const cleaned = rawText.replace(/```json|```/gi, '').trim();
+            const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+            const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+
+            const okUsedThr = setInputValue(usedThr, parsed.used ?? parsed.USED);
+            if (okUsedThr) {
+              availThr.value = usedThr.value;
+              calcAndMovedNext(availThr);
+            }
+            const okPortThr = setInputValue(portThr, parsed.total_port ?? parsed.total?.port ?? parsed.totalHoursPort);
+            const okStbdThr = setInputValue(stbdThr, parsed.total_stbd ?? parsed.total?.stbd ?? parsed.totalHoursStbd);
+
+            summaryLines.textContent =
+              `Read → USED: ${usedThr.value || '—'} L · PORT: ${portThr.value || '—'} hrs · STBD: ${stbdThr.value || '—'} hrs`;
+
+            const filled = [okUsedThr, okPortThr, okStbdThr].filter(Boolean).length;
+            if (filled === 3) {
+              setStatus('Extracted accurately', 'bg-emerald-900/60 text-amerald-300');
+            } else {
+              setStatus(`Filled ${filled}/3 fields`, 'bg-emerald-900/60 text-amber-300');
+            }
+          } catch (err) {
+            console.error(err);
+            setStatus(err.message, 'bg-rose-900/60 text-rose-300');
+            summaryLines.textContent = `Error: ${err.message}`;
+          } finally {
+            scanThrBtn.disabled = false;
+          }
+        });
+
+        //Available
         function mainCalc(num) {
           const value = Number((num - 700).toFixed(2));
           return String(value).replace('-', '');
         }
 
         function calcAndMovedNext(input = '') {
+        //  if (!input || typeof input.value !== 'string') return;
+
           const raw = input.value.trim();
           if (raw === '' || raw === '-' || raw === '.' || raw === '-.') return;
 
@@ -256,147 +575,6 @@
           }
         }
 
-        // Image Scanner
-        function attachScanner({ inputId, usedId, portId, stbdId, statusId }) {
-          const fileInput = document.getElementById(inputId);
-          const usedEl = document.getElementById(usedId);
-          const portEl = document.getElementById(portId);
-          const stbdEl = document.getElementById(stbdId);
-          const statusEl = document.getElementById(statusId);
-          if (!fileInput) return;
-
-          fileInput.addEventListener('change', async (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-
-            const objectUrl = URL.createObjectURL(file);
-            setInputValueOrHide(usedEl, null);
-            setInputValueOrHide(portEl, null);
-            setInputValueOrHide(stbdEl, null);
-            if (statusEl) statusEl.textContent = 'Reading numbers from image...';
-
-            try {
-              const { data } = await Tesseract.recognize(file, 'eng');
-              console.log(`OCR RAW TEXT (${inputId}):`, data.text);
-
-              const usedVal = extractLabelNumber(data.text, 'used');
-              const portVal = extractLabelNumber(data.text, 'port');
-              const stbdVal = extractLabelNumber(data.text, 'stbd');
-
-              setInputValueOrHide(usedEl, usedVal);
-              setInputValueOrHide(portEl, portVal);
-              setInputValueOrHide(stbdEl, stbdVal);
-
-              const found = [usedVal, portVal, stbdVal].filter((v) => v !== null);
-              if (statusEl) {
-                statusEl.textContent = found.length
-                  ? 'Please, Double Check It - I might have made a mistake :)'
-                  : 'No number values found.';
-              }
-            } catch (err) {
-              setInputValueOrHide(usedEl, null);
-              setInputValueOrHide(portEl, null);
-              setInputValueOrHide(stbdEl, null);
-              if (statusEl) statusEl.textContent = `Error: ${err.message}`;
-            } finally {
-              URL.revokeObjectURL(objectUrl);
-            }
-          });
-        }
-
-        attachScanner({ inputId: 'photoInput', usedId: 'usedSec', portId: 'portSec', stbdId: 'stbdSec', statusId: 'status' });
-        attachScanner({ inputId: 'photoInputThr', usedId: 'usedThr', portId: 'portThr', stbdId: 'stbdThr', statusId: 'statusThr' });
-
-        function extractLabelNumber(text, label) {
-          const upper = label.toUpperCase();
-
-          const labelPattern =
-            upper === 'TBD' || upper === 'STBD'
-              ? '(?:S?TBD|TB|STB)'
-              : upper === 'USED'
-              ? '(?:USED|U[S5]E[D0O]|US[E3]D|RESE(?:T)?)'
-              : label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-          const afterRegex = new RegExp(
-            `(?:^|[^A-Za-z0-9])${labelPattern}(?:[^A-Za-z0-9]|\\s){0,25}(-?\\d[\\d,]*\\.?\\d*)`,
-            'im'
-          );
-
-          const beforeRegex = new RegExp(
-            `(-?\\d[\\d,]*\\.?\\d*)(?:[^A-Za-z0-9]|\\s){0,25}${labelPattern}(?:$|[^A-Za-z0-9])`,
-            'im'
-          );
-
-          const match = text.match(afterRegex) || text.match(beforeRegex);
-          if (!match) return null;
-
-          const cleaned = match[1].replace(/,/g, '').trim().replace(/\s+/g, '.');
-          const value = Number(cleaned);
-          return Number.isNaN(value) ? null : value;
-        }
-        function setInputValueOrHide(inputEl, value) {
-          if (!inputEl) return;
-
-          if (value === null) {
-            inputEl.value = '';
-            inputEl.style.display = '';
-          } else {
-            inputEl.style.display = 'block';
-            inputEl.value = String(value);
-          }
-        }
-
-        const photoInput = document.getElementById('photoInput');
-        const usedSec = document.getElementById('usedSec');
-        const portSec = document.getElementById('portSec');
-        const stbdSec = document.getElementById('stbdSec');
-        const statusEl = document.getElementById('status');
-
-        photoInput.addEventListener('change', async (event) => {
-          const file = event.target.files?.[0]
-          if (!file) return;
-
-          const objectUrl = URL.createObjectURL(file);
-          setInputValueOrHide(usedSec, null);
-          setInputValueOrHide(portSec, null);
-          setInputValueOrHide(stbdSec, null);
-          statusEl.textContent = 'Reading numbers from image...';
-
-          try {
-            const { data } = await Tesseract.recognize(file, 'eng');
-
-            console.log('OCR RAW TEXT:', data.text);
-
-            const usedVal = 
-              extractLabelNumber(data.text, 'used') ??
-              extractLabelNumber(data.text, 'u[s5]e[d0o]') ??
-              extractLabelNumber(data.text, 'us[e3]d');
-
-            const portVal = extractLabelNumber(data.text, 'port');
-            const stbdVal = extractLabelNumber(data.text, 'stbd');
-          
-            setInputValueOrHide(usedSec, usedVal);
-            setInputValueOrHide(portSec, portVal);
-            setInputValueOrHide(stbdSec, stbdVal);
-
-            const found = [];
-            if (usedVal !== null) found.push(`${usedVal}`);
-            if (portVal !== null) found.push(`${portVal}`);
-            if (stbdVal !== null) found.push(`${stbdVal}`);
-
-            statusEl.textContent = found.length
-              ? 'Please, Double Check It - I might have made a mistake :)'
-              : 'No number values found.';
-          } catch (err) {
-            setInputValueOrHide(usedSec, null);
-            setInputValueOrHide(portSec, null);
-            setInputValueOrHide(stbdSec, null);
-            statusEl.textContent = `Error: ${err.message}`;
-          } finally {
-            URL.revokeObjectURL(objectUrl);
-          }
-        });
-
         // Generate Container
         function generateReport() {
           const usedSec = document.getElementById('usedSec').value.trim();
@@ -404,10 +582,10 @@
           const portSec = document.getElementById('portSec').value.trim();
           const stbdSec = document.getElementById('stbdSec').value.trim();
 
-          const usedThr = document.getElementById('usedSec').value.trim();
-          const availThr = document.getElementById('availSec').value.trim();
-          const portThr = document.getElementById('portSec').value.trim();
-          const stbdThr = document.getElementById('stbdSec').value.trim();
+          const usedThr = document.getElementById('usedThr').value.trim();
+          const availThr = document.getElementById('availThr').value.trim();
+          const portThr = document.getElementById('portThr').value.trim();
+          const stbdThr = document.getElementById('stbdThr').value.trim();
 
           let reportText = `FUEL ⛽ STATUS & RUNNING HRS\n`;
           reportText += `${new Date().toLocaleDateString()}\n`;
@@ -427,7 +605,7 @@
 
           reportText += `HC 113\n`;
           reportText += `USED: ${usedThr}\n`;
-          reportText += `AVAILALE: ${availThr}\n`;
+          reportText += `AVAILABLE: ${availThr}\n`;
           reportText += `PORT: ${portThr}\n`;
           reportText += `STARBOARD: ${stbdThr}\n`;
 
